@@ -4622,6 +4622,28 @@ html::-webkit-scrollbar-thumb:hover {
   background: var(--bg-inset);
   overflow-y: auto;
   max-height: 720px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(243, 241, 236, 0.2) transparent;
+}
+
+.onto-detail::-webkit-scrollbar {
+  width: 10px;
+}
+
+.onto-detail::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.onto-detail::-webkit-scrollbar-thumb {
+  background: rgba(243, 241, 236, 0.2);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+.onto-detail::-webkit-scrollbar-thumb:hover {
+  background: rgba(243, 241, 236, 0.36);
+  background-clip: content-box;
 }
 
 .onto-detail-kicker {
