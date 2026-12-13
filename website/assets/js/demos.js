@@ -1,11 +1,9 @@
-/* Interactive word splitting, inventory and composition demos.
-   Every split shown is a released artefact: the human key, the FST benchmark,
-   the E28 export, or the E29 run. Nothing is reconstructed on this page. */
+/* Word splitting, inventory and composition demos. */
 (function () {
   "use strict";
 
-  var DATA = null;      /* demos.json: benchmark, key, inventory, merges, matrix, scoreboard */
-  var SPLITS = null;    /* splits.json: 463 key words, one segmentation per system */
+  var DATA = null;    /* demos.json */
+  var SPLITS = null;  /* splits.json */
   var invIndex = null;
 
   var STATIC_MODELS = {
@@ -23,8 +21,6 @@
     }
   };
 
-  /* Three modes read live artefacts. Every other system comes from
-     splits.json, which carries its own label, group, note and coverage. */
   var STATIC_ORDER = ["attested"];
   var STATIC_TAIL = ["bpe", "inventory"];
   var STATIC_GROUP = { attested: "Attested", bpe: "Any word", inventory: "Any word" };
@@ -200,11 +196,9 @@
       return;
     }
 
-    /* A released system, shown word for word. */
     var entry = SPLITS && SPLITS.words[word];
     var pieces = entry && entry.systems ? entry.systems[id] : null;
     if (!pieces && id === "fst") {
-      /* The analyser's own segmentation of a benchmark form is still its output. */
       var bench = findBenchmark(word);
       if (bench) {
         var bp = bench.s.split("|");

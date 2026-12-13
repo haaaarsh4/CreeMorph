@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Results &middot; Cree Morphology Without A Key</title>
-<meta name="description" content="What the study found: no morphology-aware tokenizer beat BPE on language modelling, better agreement with the printed key did not make a better model, and one positive lead remains unconfirmed.">
-<link rel="stylesheet" href="assets/css/site.css?v=20261219h">
+<meta name="description" content="What the study found: at 1,024 pieces no morphology-aware tokenizer beat BPE, the 0.33 key score was a vocabulary cap, unigram and uncapped Morfessor cost less once the vocabulary grows, a prefix-only position feature gave no gain, and a latent-slot character model beat a plain one without segmenting well.">
+<link rel="stylesheet" href="assets/css/site.css?v=20261213i">
 </head>
 <body class="is-paper">
 <a class="skip" href="#main">Skip to content</a>
@@ -16,6 +16,7 @@
     <nav class="nav-links" aria-label="Primary">
       <a href="overview">Overview</a>
       <a href="data">Data</a>
+      <a href="ontology">Ontology</a>
       <a href="experiments">Experiments</a>
       <a href="results" aria-current="page">Results</a>
       <a href="demos">Demos</a>
@@ -45,6 +46,8 @@
       <p class="figkeynote table-note"></p>
 
       <p>The table is deliberately not ranked. Ranking would need a single number, and the point of the study is that there is no single number: the analyser is far ahead on the key and has no language-model score at all, while BPE is last but one on the key and best on cost. The three key columns narrow the question in the same order as before: all 463 words, the 48 words from sources independent of the analyser's authors, and the 351 words that never appear in training.</p>
+
+      <p>These are the numbers at a fixed budget of 1,024 pieces. Two later blocks raise that budget, and both change the answer: the key scores rise a great deal once the cap is removed, and the tokenizer that costs least changes once the vocabulary is allowed to grow. Both are reported below, after the block they belong to.</p>
     </section>
 
     <section id="reading">
@@ -54,7 +57,7 @@
 
       <figure class="figure is-plain" data-fig="R1" data-title="Agreement with the key against the cost of the model">
         <div class="fig-body"></div>
-        <p class="fig-note">Each point is one system, placed by how well its cuts match the 463 key words and by how many bits per character its model needs on the document-disjoint test text. Notice the absence of a trend: moving right does not move a point down, so the two scores are measuring different things. The language-model values are the repaired comparison's, in bits per character; the follow-up's absolute values are not plotted because it used different tuning.</p>
+        <p class="fig-note">Each point is one system, placed by how well its cuts match the 463 key words and by how many bits per character its model needs on the document-disjoint test text. Notice the absence of a trend: moving right does not move a point down, so the two scores are measuring different things. The language-model values are the repaired comparison's, in bits per character; the larger-vocabulary block's absolute values are not plotted because it used a shorter training budget.</p>
       </figure>
     </section>
 
@@ -120,6 +123,8 @@
 
       <p>The analyser reads 68 percent of the key's words. On those it reaches 0.8823, and on the 48 words whose source is independent of its authors it reaches 0.9554. Counting the words it cannot read as missed boundaries drops it to 0.6758 overall and 0.8824 on the independent subset. Both figures are reported, because the first flatters the instrument and the second is what a reader would actually get.</p>
 
+      <p>Every number in this section comes from systems held at 1,024 pieces and the 30,000 most frequent word types. That cap is the subject of the next section, and removing it lifts every learned score.</p>
+
       <p>Two comparisons were registered on the key, and neither counts. The larger is a difference of 0.0192 F1 in favour of SAMDS over Morfessor, with a corrected value of 0.0286: statistically detectable, but smaller than the 0.03 minimum fixed in advance, so it is reported as too small to count. The other goes the wrong way and is not close.</p>
 
       <div class="table-card">
@@ -142,29 +147,363 @@
       </figure>
     </section>
 
-    <section id="followup">
-      <h2>The follow-up: telling the model where a piece sits</h2>
+    <section id="uncapped">
+      <h2>The 0.33 was a vocabulary cap</h2>
 
-      <p>If the vocabulary is not the problem, maybe the model needs to be told something about the pieces it already has. The follow-up kept the BPE vocabulary and added one feature: where each piece sits inside a morpheme. Two arms clear the rule and neither is confirmed.</p>
-
-      <p>The follow-up used its own tuning and its own reference, so its absolute values are lower than the main block's and are not comparable with them. Its reference BPE sits at 2.9236 bits per character against the main block's 3.0505, a gap the record attributes to tuning rather than to a difference in the method.</p>
-
-      <figure class="figure is-plain" data-fig="R6" data-title="Every follow-up comparison, against the minimum effect">
-        <div class="fig-body"></div>
-        <p class="fig-note">One row per comparison with BPE, showing its difference and interval against a zero line and the 0.09 minimum effect. Notice the two filled points inside the lower band: those are the position-feature arms, and they pass the rule while remaining unconfirmed, because the control that would strip the morphology out of the feature was never run. The hollow circle is an arm whose scores were invalidated by a defect and which carries no verdict.</p>
-      </figure>
+      <p>The key scores above come from systems that could use only 1,024 pieces and the 30,000 most frequent word types. That was a budget of the language-model block, not a property of the methods. Fitted on every word type, the same two methods find much more of the printed key.</p>
 
       <div class="table-card">
-        <table data-table="followup">
-          <caption>Follow-up comparisons, ordered by difference</caption>
+        <table>
+          <caption>Boundary F1 on the key, capped at 1,024 pieces and without the cap</caption>
+          <thead>
+            <tr>
+              <th scope="col">System</th>
+              <th scope="col" class="num">All 463, capped</th>
+              <th scope="col" class="num">All 463, uncapped</th>
+              <th scope="col" class="num">Change</th>
+              <th scope="col" class="num">Independent 48</th>
+              <th scope="col" class="num">Unseen 351</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="System"><strong>Morfessor</strong></td>
+              <td class="num" data-label="All 463, capped">0.3292</td>
+              <td class="num" data-label="All 463, uncapped">0.5490</td>
+              <td class="num" data-label="Change">+0.2198</td>
+              <td class="num" data-label="Independent 48">0.5652</td>
+              <td class="num" data-label="Unseen 351">0.5802</td>
+            </tr>
+            <tr>
+              <td data-label="System"><strong>Unigram</strong></td>
+              <td class="num" data-label="All 463, capped">0.3629</td>
+              <td class="num" data-label="All 463, uncapped">0.4854</td>
+              <td class="num" data-label="Change">+0.1225</td>
+              <td class="num" data-label="Independent 48">0.4085</td>
+              <td class="num" data-label="Unseen 351">0.5247</td>
+            </tr>
+            <tr>
+              <td data-label="System"><strong>SAMDS</strong></td>
+              <td class="num" data-label="All 463, capped">0.3475</td>
+              <td class="num" data-label="All 463, uncapped">0.3523</td>
+              <td class="num" data-label="Change">+0.0048</td>
+              <td class="num" data-label="Independent 48">0.3725</td>
+              <td class="num" data-label="Unseen 351">0.3594</td>
+            </tr>
+          </tbody>
         </table>
       </div>
+      <p class="figkeynote table-note">The uncapped fit uses every word type in the training stream. The capped column is the same system in the language-model comparison, limited to 1,024 pieces and the 30,000 most frequent types.</p>
 
-      <p class="figkeynote">Two differences are printed for each row because two different quantities are involved. The first is the seed-paired difference, which is what the registered test and the minimum effect are applied to. The second is the document-level estimate, which is what the interval is built around; it is smaller, because it resamples whole documents rather than seeds. The interval belongs to the second quantity, not the first, so the two must be read as a pair rather than as one number with whiskers.</p>
+      <figure class="figure is-plain" data-later="uncapped" data-title="The key score before and after the vocabulary cap">
+        <div class="fig-body"></div>
+        <p class="fig-note">Each row is one system. The hollow dot is its score with the 1,024-piece cap; the filled dot is the same method fitted on every word type. The line between them is what the budget was hiding.</p>
+      </figure>
 
-      <p>The largest effect in the follow-up does not count. Its seed test is decisive, but its interval is wide enough to include zero, because one document holds a large share of the scored text. The rule requires both, and the rule was fixed before the numbers existed.</p>
+      <p>SAMDS does not move, and the reason is simple: it was never capped. So the 0.33 measured the budget, not the method. The three systems are not equal even so: uncapped Morfessor reaches 0.5490 and uncapped unigram 0.4854, and both are well above SAMDS.</p>
 
-      <p>One arm is printed and carries no verdict. Its scoring weight omitted a normalising term, so every word's score was inflated by about 3.46 bits per character, and the arm's observed excess matches that inflation. It stays in the correction family anyway, so that dropping it afterwards cannot loosen the threshold for the others.</p>
+      <p>Three further checks narrow the gap rather than explain it away. Fitting only on the 12.6 percent of types the analyser accepts lowers F1 to 0.5199, so corpus noise is not the reason for the gap. Training transductively, with the key's words added to the type list but never their splits, is neutral or slightly negative (Morfessor 0.5143, unigram 0.4906). Spelling does matter, but only when the model and the key use different conventions: a corpus written with macron long vowels and scored raw against the key's circumflex spelling loses 0.238 F1 (0.2812 against 0.5192 for the same corpus normalised), while normalising the mixed corpus gains only 0.014.</p>
+
+      <p>The key also limits itself. On the six words that two of its sources print, boundary F1 between the sources is 0.6316. No segmenter can go far above that on both. The highest score in this block is Morfessor on the normalised corpus at 0.5627; the raw uncapped fit reaches 0.5490. The project's own prefix–stem–suffix model reaches 0.5218, below both, and is not claimed as a new state of the art.</p>
+
+      <div class="table-card">
+        <table>
+          <caption>Where each system loses the printed cuts, by position in the word</caption>
+          <thead>
+            <tr>
+              <th scope="col">System</th>
+              <th scope="col" class="num">Initial</th>
+              <th scope="col" class="num">Preverb</th>
+              <th scope="col" class="num">Stem-internal</th>
+              <th scope="col" class="num">Final</th>
+              <th scope="col" class="num">Alternation</th>
+              <th scope="col" class="num">Reduplicated</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="System"><strong>Morfessor</strong></td>
+              <td class="num" data-label="Initial">0.7309</td>
+              <td class="num" data-label="Preverb">0.9057</td>
+              <td class="num" data-label="Stem-internal">0.7018</td>
+              <td class="num" data-label="Final">0.5045</td>
+              <td class="num" data-label="Alternation">0.5751</td>
+              <td class="num" data-label="Reduplicated">0.6423</td>
+            </tr>
+            <tr>
+              <td data-label="System"><strong>Unigram</strong></td>
+              <td class="num" data-label="Initial">0.7108</td>
+              <td class="num" data-label="Preverb">0.9259</td>
+              <td class="num" data-label="Stem-internal">0.3929</td>
+              <td class="num" data-label="Final">0.5110</td>
+              <td class="num" data-label="Alternation">0.5522</td>
+              <td class="num" data-label="Reduplicated">0.6207</td>
+            </tr>
+            <tr>
+              <td data-label="System"><strong>SAMDS</strong></td>
+              <td class="num" data-label="Initial">0.6943</td>
+              <td class="num" data-label="Preverb">0.9000</td>
+              <td class="num" data-label="Stem-internal">0.3043</td>
+              <td class="num" data-label="Final">0.3333</td>
+              <td class="num" data-label="Alternation">0.4597</td>
+              <td class="num" data-label="Reduplicated">0.4474</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="figkeynote table-note">F1 by the position of the printed boundary. "Preverb" is a proxy: a middle segment that is also a corpus word with at least twenty occurrences. It is not a linguistic annotation.</p>
+
+      <p>All three systems do best where the word opens and worst at its final suffix. Morfessor keeps 0.5045 at the final boundary and 0.7018 inside the stem; SAMDS drops to 0.3333 at the final boundary. The printed key puts 0.2443 of its boundaries at the final seam and 0.0517 inside the stem, so the weakest cells are also where a large share of the answer sits.</p>
+    </section>
+
+    <section id="vocabulary">
+      <h2>Vocabulary size changes the answer</h2>
+
+      <p>The main comparison holds the vocabulary at 1,024 pieces, which is a small budget for a language where one word can carry a stem and a chain of endings. The next block raises it to 4,096, 8,192, 16,384 and 32,000 pieces and asks the same question again, with a shorter budget of four epochs.</p>
+
+      <div class="table-card">
+        <table>
+          <caption>Language-model cost by vocabulary size, ten seeds each</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pieces</th>
+              <th scope="col" class="num">BPE</th>
+              <th scope="col" class="num">Unigram</th>
+              <th scope="col" class="num">Unigram minus BPE</th>
+              <th scope="col" class="num">Seeds 40 to 49</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Pieces"><strong>4,096</strong></td>
+              <td class="num" data-label="BPE">2.8949</td>
+              <td class="num" data-label="Unigram">2.8546</td>
+              <td class="num" data-label="Unigram minus BPE">-0.0403</td>
+              <td class="num" data-label="Seeds 40 to 49">-0.0373, inside the floor</td>
+            </tr>
+            <tr>
+              <td data-label="Pieces"><strong>8,192</strong></td>
+              <td class="num" data-label="BPE">2.7761</td>
+              <td class="num" data-label="Unigram">2.7408</td>
+              <td class="num" data-label="Unigram minus BPE">-0.0352</td>
+              <td class="num" data-label="Seeds 40 to 49">not run</td>
+            </tr>
+            <tr>
+              <td data-label="Pieces"><strong>16,384</strong></td>
+              <td class="num" data-label="BPE">2.7152</td>
+              <td class="num" data-label="Unigram">2.6484</td>
+              <td class="num" data-label="Unigram minus BPE">-0.0668</td>
+              <td class="num" data-label="Seeds 40 to 49">-0.0562, repeats</td>
+            </tr>
+            <tr>
+              <td data-label="Pieces"><strong>32,000</strong></td>
+              <td class="num" data-label="BPE">2.8219</td>
+              <td class="num" data-label="Unigram">2.5899</td>
+              <td class="num" data-label="Unigram minus BPE">-0.2320</td>
+              <td class="num" data-label="Seeds 40 to 49">-0.1515, repeats</td>
+            </tr>
+            <tr>
+              <td data-label="Pieces"><strong>63,934, Morfessor</strong></td>
+              <td class="num" data-label="BPE">2.5604</td>
+              <td class="num" data-label="Unigram">-</td>
+              <td class="num" data-label="Unigram minus BPE">-0.3345 against BPE 4,096</td>
+              <td class="num" data-label="Seeds 40 to 49">not run</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="figkeynote table-note">Mean bits per character over seeds 0 to 9. The minimum effect is 0.04 and the correction covers the four same-size comparisons. The Morfessor row is descriptive: it has no same-size BPE partner, so it is compared with BPE at 4,096.</p>
+
+      <figure class="figure is-plain" data-later="vocab" data-title="Cost against vocabulary size">
+        <div class="fig-body"></div>
+        <p class="fig-note">Both tokenizers get cheaper as the vocabulary grows, and unigram falls further. The dashed line is uncapped Morfessor, which has no same-size partner. The rise at 32,000 is the BPE arm that varied most between seeds.</p>
+      </figure>
+
+      <p>The direction reverses. At 1,024 pieces BPE is cheaper than every alternative. At 4,096 pieces and above, unigram costs less at every size tested, and uncapped Morfessor costs least of all, at 2.5604 bits per character with 63,934 pieces. The fresh-seed block repeats the two larger unigram gains (16,384 and 32,000) and does not repeat the 4,096 one, which falls inside the minimum effect at -0.0373.</p>
+
+      <p>The largest of those gains needs care. BPE at 32,000 varied a lot between seeds (sd 0.135) and cost more than BPE at 16,384, so part of the 0.2320 gap is an unstable baseline rather than a better tokenizer. No comparison at 48,000 or 96,000 pieces is reported here.</p>
+
+      <p>The best size is also not a property of the language. A development-only search over four model sizes picks 32,000 pieces for both BPE and unigram at the three smaller models, then 16,384 at the largest (160 wide, 4 deep). So the vocabulary and the model have to be chosen together.</p>
+
+      <p>Most of the biggest vocabulary cannot be learned from this corpus, which is why the largest numbers are not automatically the best. Half of uncapped Morfessor's 63,934 pieces occur fewer than five times (52.2 percent), and 7.4 percent of test characters sit in such pieces, against 1.9 percent for unigram at 32,000 and 0.8 percent for BPE at 32,000. A large nominal vocabulary is a capacity claim the corpus cannot train, and is reported as such rather than counted as a finding.</p>
+    </section>
+
+    <section id="prefix">
+      <h2>A feature that may read only the past</h2>
+
+      <p>The follow-up idea was to tell the model something about the pieces it already has: where a piece sits inside a morpheme, and whether it ends at a boundary. A feature like that is only useful if it can be computed while reading, from the text before the piece. This block rebuilds the features under that rule and runs them again, with twenty seeds and a minimum effect of 0.04.</p>
+
+      <div class="table-card">
+        <table>
+          <caption>Position features rebuilt from the text before each piece, twenty seeds</caption>
+          <thead>
+            <tr>
+              <th scope="col">Comparison</th>
+              <th scope="col" class="num">Difference, bits per character</th>
+              <th scope="col" class="num">Spread</th>
+              <th scope="col" class="num">Seeds</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Comparison">Position class minus BPE</td>
+              <td class="num" data-label="Difference, bits per character">+0.0397</td>
+              <td class="num" data-label="Spread">0.0367</td>
+              <td class="num" data-label="Seeds">20</td>
+              <td data-label="Verdict">worse than BPE</td>
+            </tr>
+            <tr>
+              <td data-label="Comparison">Character channel minus BPE</td>
+              <td class="num" data-label="Difference, bits per character">-0.0246</td>
+              <td class="num" data-label="Spread">0.0350</td>
+              <td class="num" data-label="Seeds">20</td>
+              <td data-label="Verdict">inside the minimum effect</td>
+            </tr>
+            <tr>
+              <td data-label="Comparison">Character channel minus its unaligned control</td>
+              <td class="num" data-label="Difference, bits per character">+0.0029</td>
+              <td class="num" data-label="Spread">0.0325</td>
+              <td class="num" data-label="Seeds">20</td>
+              <td data-label="Verdict">no difference</td>
+            </tr>
+            <tr>
+              <td data-label="Comparison">Position class minus its unaligned control</td>
+              <td class="num" data-label="Difference, bits per character">-0.0045</td>
+              <td class="num" data-label="Spread">0.0262</td>
+              <td class="num" data-label="Seeds">20</td>
+              <td data-label="Verdict">no difference</td>
+            </tr>
+            <tr>
+              <td data-label="Comparison">Position class minus a matched capacity control</td>
+              <td class="num" data-label="Difference, bits per character">-0.0202</td>
+              <td class="num" data-label="Spread">0.0301</td>
+              <td class="num" data-label="Seeds">20</td>
+              <td data-label="Verdict">inside the minimum effect</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="figkeynote table-note">A negative difference would be a gain. The unaligned and capacity controls carry the same number of parameters as the real feature, so a gain against them cannot come from extra parameters.</p>
+
+      <figure class="figure is-plain" data-later="prefix" data-title="Every prefix-only comparison, against the minimum effect">
+        <div class="fig-body"></div>
+        <p class="fig-note">A negative value is a gain. The shaded band is the 0.04 minimum effect fixed before the runs: a point inside it counts as no difference, whatever its sign. Circles are better than BPE, squares are worse.</p>
+      </figure>
+
+      <p>Neither feature earns a gain. The position class is 0.0397 bits per character worse than plain BPE, and the character channel is 0.0246 better, which is inside the floor fixed before the runs. Against their own matched controls both are indistinguishable from zero. A ten-seed run of the channel had given -0.0596 and passed; the twenty-seed rerun under the fixed recipe gives -0.0246, and the second number is the one reported.</p>
+
+      <p>The item endpoint agrees. On the 300 frozen items, the difference in exact completion is -0.0010 for the class feature and +0.0015 for the channel, with p of 0.66 and 0.58. No item-level benefit is claimed for either.</p>
+
+      <p>So the honest reading is narrow: a position feature of this kind, computed causally, does not measurably improve the model at this scale. That is a null, and it is reported as one.</p>
+    </section>
+
+    <section id="prior">
+      <h2>The count model inside the loss</h2>
+
+      <p>A Kneser-Ney model over the same pieces is cheap, strong and already used after training. The obvious next question is whether it helps more inside training, mixed into the loss as a weighted term. It does not.</p>
+
+      <div class="table-card">
+        <table>
+          <caption>The count prior trained inside the loss, against BPE, twenty seeds</caption>
+          <thead>
+            <tr>
+              <th scope="col">Comparison</th>
+              <th scope="col" class="num">Difference</th>
+              <th scope="col" class="num">Interval</th>
+              <th scope="col" class="num">Seeds</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Comparison">Prior in the loss, interpolated score, minus BPE</td>
+              <td class="num" data-label="Difference">+0.0369</td>
+              <td class="num" data-label="Interval">+0.0291 to +0.0446</td>
+              <td class="num" data-label="Seeds">20</td>
+              <td data-label="Verdict">worse, and above the floor</td>
+            </tr>
+            <tr>
+              <td data-label="Comparison">Prior in the loss, plain score, minus BPE</td>
+              <td class="num" data-label="Difference">+0.5844</td>
+              <td class="num" data-label="Interval">+0.4019 to +0.7669</td>
+              <td class="num" data-label="Seeds">20</td>
+              <td data-label="Verdict">worse, and above the floor</td>
+            </tr>
+            <tr>
+              <td data-label="Comparison">Prior in the loss, confirmation seeds 30 to 39</td>
+              <td class="num" data-label="Difference">+0.0344</td>
+              <td class="num" data-label="Interval">+0.0234 to +0.0454</td>
+              <td class="num" data-label="Seeds">10</td>
+              <td data-label="Verdict">worse, and above the floor</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="figkeynote table-note">The interpolated score is the one the comparison was registered on; the plain score is the neural model alone. A positive difference means the prior arm costs more bits per character.</p>
+
+      <figure class="figure is-plain" data-later="prior" data-title="The count prior in the loss, against BPE">
+        <div class="fig-body"></div>
+        <p class="fig-note">The upper panel uses its own scale because the two registered rows sit near 0.035. The lower panel shows the plain neural score, which is an order of magnitude larger. Both are differences from BPE, so positive is worse.</p>
+      </figure>
+
+      <p>The prior hurt the model in both forms, and the fresh confirmation seeds repeat it. The trained weight explains part of why: it settled between 0.43 and 0.51, so the neural part was trained as a residual and the post-hoc step then added the same prior a second time. The prior belongs after training, which is where it was measured to help.</p>
+    </section>
+
+    <section id="latent">
+      <h2>A character model with latent slots</h2>
+
+      <p>The last block drops pieces altogether. A character transformer carries seven ordered states, one each for the prefix, the preverb, the stem and three suffixes. The state changes as the model reads, the probability of a text is exact, and no boundary label is used in training. If the states line up with real morphology, the model has found the shape of the word by itself.</p>
+
+      <div class="table-card">
+        <table>
+          <caption>Character models on the same text, twenty seeds each</caption>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col" class="num">Bits per character</th>
+              <th scope="col" class="num">Spread</th>
+              <th scope="col" class="num">Seeds</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Model"><strong>Seven latent slots</strong></td>
+              <td class="num" data-label="Bits per character">2.7162</td>
+              <td class="num" data-label="Spread">0.0308</td>
+              <td class="num" data-label="Seeds">20</td>
+            </tr>
+            <tr>
+              <td data-label="Model">One state</td>
+              <td class="num" data-label="Bits per character">2.7548</td>
+              <td class="num" data-label="Spread">0.0236</td>
+              <td class="num" data-label="Seeds">20</td>
+            </tr>
+            <tr>
+              <td data-label="Model">State order shuffled at every step</td>
+              <td class="num" data-label="Bits per character">2.8189</td>
+              <td class="num" data-label="Spread">0.0206</td>
+              <td class="num" data-label="Seeds">20</td>
+            </tr>
+            <tr>
+              <td data-label="Model">Plain character transformer, same size</td>
+              <td class="num" data-label="Bits per character">2.7624</td>
+              <td class="num" data-label="Spread">0.0191</td>
+              <td class="num" data-label="Seeds">20</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="figkeynote table-note">All four arms use the same text, the same three-epoch budget and the same model size. The shuffled control keeps the architecture and destroys the order of the states.</p>
+
+      <figure class="figure is-plain" data-later="latent" data-title="A cheaper character model, and the boundaries it does not find">
+        <div class="fig-body"></div>
+        <p class="fig-note">Upper: cost on the same text. Lower: how well the state changes match the printed key. The latent-slot model is the cheapest of the four character models and the weakest segmenter of the three.</p>
+      </figure>
+
+      <p>The latent-slot model beats the plain character transformer by 0.0463 bits per character (p 2.5e-05), which clears the 0.04 floor, and it is also lower than the one-state control (2.7548). It uses states 0 to 5 of its seven, with a state entropy of 1.2254 bits, so it does not collapse onto a single state.</p>
+
+      <p>Its boundaries are weak. Read from the state changes on each word, it reaches 0.1259 F1 against the key, against 0.5490 for uncapped Morfessor. A control with the state order shuffled reaches more (0.1906), so the ordering of the states is not doing the segmentation work, and the one-state control cannot mark a boundary at all. The gain over a plain character model is real; it is not a segmentation result, and the gap to the tokenized arms is large.</p>
     </section>
 
     <section id="sure">
@@ -172,36 +511,83 @@
 
       <ul>
         <li><strong>One dialect, one orthography, one corpus.</strong> Plains Cree written in Roman orthography, from openly published texts. Nothing here speaks for Woods Cree, Swampy Cree or any other language, and nothing here speaks for spoken Cree.</li>
-        <li><strong>One small model and one budget.</strong> Eight epochs was the largest budget the rule allowed, and the models were still improving at the end of it. A larger model or a longer budget could change the size of these differences. It is not measured, so it is not claimed either way.</li>
-        <li><strong>The key is not speaker-validated.</strong> It holds printed splits, with no human verdicts and no second analyser. The 48-word independent subset reduces one kind of bias, because those splits were set by people who did not build the analyser, but it does not replace validation with speakers.</li>
-        <li><strong>The analyser is a ruler, not a truth.</strong> Agreement with it is not evidence about what a speaker would say, and its coverage limit is why the project could not build a larger decisive test set.</li>
-        <li><strong>The two blocks do not share a baseline.</strong> The main comparison and the follow-up were tuned separately, so their absolute values differ by more than the effects being measured. Only differences within one block are compared.</li>
-        <li><strong>Nothing here scales.</strong> The result is about this instrument at this scale. It is not a verdict on morphological tokenization in general, and it is not evidence that a large model would behave the same way.</li>
+        <li><strong>Two budgets, neither at convergence.</strong> The main block trained for eight epochs and the vocabulary block for four. Models were still improving when each budget ran out, so every comparison is a controlled difference at a fixed budget, not a claim about settled training.</li>
+        <li><strong>The key is not speaker-validated.</strong> It holds printed splits, with no human verdicts and no second analyser. Its sources agree with each other at 0.6316 F1 on the six words printed twice, which bounds any score loosely. The 48-word independent subset reduces one kind of bias but does not replace validation with speakers.</li>
+        <li><strong>The analyser is a ruler, not a truth.</strong> It reads 68 percent of the key, and agreement with it is not evidence about what a speaker would say. Its coverage limit is why the project never built a larger decisive test set.</li>
+        <li><strong>The blocks do not share a baseline.</strong> The 1,024-piece block, the 4,096-to-32,000 block and the character block were trained with different budgets, so their absolute values differ by more than the effects being measured. Only differences inside one block are compared.</li>
+        <li><strong>One large vocabulary was unstable.</strong> BPE at 32,000 pieces varied by 0.135 bits per character between seeds, so the largest unigram gain partly rests on that baseline. The 16,384 comparison does not have this problem.</li>
+        <li><strong>The negative results are bounded, not final.</strong> A position feature read only from the past gives no gain at a floor of 0.04. A finer causal feature, a longer budget or a larger model could change that, and none of those was measured.</li>
+        <li><strong>Nothing here scales.</strong> The largest model in the vocabulary block has about 4.2 million parameters. The result is about this instrument at this scale, and it is not evidence that a large model would behave the same way.</li>
       </ul>
     </section>
 
     <section id="notdone">
       <h2>What is not done</h2>
 
-      <p>The comparison that carries the verdict is finished, and the follow-up is finished as far as it can go without its control. What remains is listed rather than left implied.</p>
+      <p>Every claim above is finished as far as its own design allows. What remains is listed rather than left implied.</p>
 
       <ul>
-        <li><strong>The control for the one positive lead.</strong> A run that permutes the morphology behind the position feature, so the gain could be traced to morphology rather than to the extra parameters. Without it the two passing arms stay unconfirmed.</li>
-        <li><strong>Confirmation seeds.</strong> Ten further seeds were planned only if a control cleared first. The main block licensed none, and the follow-up's passes are waiting.</li>
-        <li><strong>The follow-up's vocabulary sweep and its other two streams.</strong> One comparison has no number because its tool was never written, and no run files exist for new combinations or new stems.</li>
+        <li><strong>A better causal feature.</strong> The prefix-only features tested here carry one coarse class per piece. A feature that is both causal and fine-grained, at the same 0.04 floor, has not been built or run.</li>
+        <li><strong>The larger vocabulary with a full seed set.</strong> The 48,000 and 96,000 piece vocabularies were built but have no complete ten-seed comparison, and BPE at 32,000 needs a stable training recipe before its number can carry weight.</li>
+        <li><strong>The parameter-matched unigram arm.</strong> Unigram at 4,096 pieces with a width chosen to match BPE's total parameters was planned and did not run, so the 4,096 comparison is unmatched on parameters.</li>
+        <li><strong>The channel on the stable vocabulary.</strong> The character channel has no run on the 63,934-piece Morfessor vocabulary, so its cost at the best vocabulary is unknown.</li>
         <li><strong>Speaker grading.</strong> A wug test and a speaker-graded sample were designed but never written, and they need a fluent speaker and ethics approval.</li>
-        <li><strong>Scaling and replication.</strong> The large-model block and the largest replication pair were never run for want of a smaller full pass and of hardware.</li>
+        <li><strong>Scaling and replication.</strong> The large-model block and the largest replication pair were never run, for want of a smaller full pass and of hardware.</li>
       </ul>
 
-      <figure class="figure is-plain" data-fig="R7" data-title="How much work stands behind these numbers">
-        <div class="fig-body"></div>
-        <p class="fig-note">Completed runs by block, counted from the run files rather than from a log. Notice that the tuning blocks are as large as the measurement blocks: most of the compute went into choosing settings and into the count model, and the bars say how much work was done, not how much was found.</p>
-      </figure>
+      <div class="table-card">
+        <table>
+          <caption>Completed runs by block, counted from the run files</caption>
+          <thead>
+            <tr>
+              <th scope="col">Block</th>
+              <th scope="col">Question</th>
+              <th scope="col" class="num">Runs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Block">Main comparison and confirmation seeds</td>
+              <td data-label="Question">Does a morphology-aware tokenizer beat BPE at 1,024 pieces?</td>
+              <td class="num" data-label="Runs">140</td>
+            </tr>
+            <tr>
+              <td data-label="Block">Key at full vocabulary</td>
+              <td data-label="Question">Was the 0.33 a cap?</td>
+              <td class="num" data-label="Runs">5 fits</td>
+            </tr>
+            <tr>
+              <td data-label="Block">Vocabulary size</td>
+              <td data-label="Question">Does the answer change with 4,096 to 32,000 pieces?</td>
+              <td class="num" data-label="Runs">280</td>
+            </tr>
+            <tr>
+              <td data-label="Block">Prefix-only features</td>
+              <td data-label="Question">Does a causally computed position feature help?</td>
+              <td class="num" data-label="Runs">160</td>
+            </tr>
+            <tr>
+              <td data-label="Block">Count prior in the loss</td>
+              <td data-label="Question">Does the prior help inside training?</td>
+              <td class="num" data-label="Runs">30</td>
+            </tr>
+            <tr>
+              <td data-label="Block">Latent-slot character model</td>
+              <td data-label="Question">Can a character model find slots without labels?</td>
+              <td class="num" data-label="Runs">80</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="figkeynote table-note">A run is a completed training run with a stored file. The count says how much work was done, not how much was found; tuning runs and probes are not included.</p>
+
+      <p>Most of the compute in this programme went into choosing settings, building vocabularies and repeating comparisons under stricter rules, and the table says so. The findings are few: a frequency tokenizer is hard to beat at a small budget, a larger vocabulary changes which tokenizer is cheapest, a causal position feature gave nothing, a count prior belongs after training, and a latent-slot character model learns something about the word without learning where its parts end.</p>
     </section>
 
   </article>
 </main>
 
 <script src="assets/js/site.js?v=20261219c" defer></script>
+<script src="assets/js/later.js?v=20261213d" defer></script>
 </body>
 </html>

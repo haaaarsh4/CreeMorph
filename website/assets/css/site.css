@@ -67,6 +67,7 @@ html {
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -161,7 +162,6 @@ ol {
   top: 12px;
 }
 
-/* Nav */
 .nav {
   position: sticky;
   top: 0;
@@ -272,7 +272,6 @@ ol {
   color: var(--ink);
 }
 
-/* Type */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -390,7 +389,6 @@ ol {
   letter-spacing: 1px;
 }
 
-/* Hero landing */
 .hero {
   min-height: calc(100svh - var(--nav-h));
   display: flex;
@@ -520,7 +518,6 @@ ol {
   margin-left: 4px;
 }
 
-/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -576,7 +573,6 @@ ol {
   font-size: 13px;
 }
 
-/* Page head */
 .page-head {
   position: relative;
   padding: clamp(52px, 9vh, 112px) 0 clamp(36px, 5vh, 64px);
@@ -630,7 +626,6 @@ ol {
   color: var(--muted);
 }
 
-/* Sections */
 .section {
   padding: clamp(44px, 6.5vw, 88px) 0;
   border-bottom: 1px solid var(--line);
@@ -697,7 +692,6 @@ ol {
   margin-top: 12px;
 }
 
-/* Stats */
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -757,7 +751,6 @@ ol {
   color: var(--dim);
 }
 
-/* Tables */
 .table-wrap {
   border: 1px solid var(--line);
   background: var(--bg-raised);
@@ -871,7 +864,6 @@ table.data .null {
   background: var(--accent-soft);
 }
 
-/* Cards */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -931,7 +923,6 @@ a.card:hover {
   color: inherit;
 }
 
-/* Callout */
 .callout {
   border: 1px solid var(--line);
   border-left: 2px solid var(--accent);
@@ -956,7 +947,6 @@ a.card:hover {
   max-width: 76ch;
 }
 
-/* Figures */
 .figure {
   border: 1px solid var(--line);
   background: var(--bg-raised);
@@ -1034,7 +1024,6 @@ a.card:hover {
   display: inline-block;
 }
 
-/* Split lab */
 .lab-input {
   flex: 1 1 260px;
   min-width: 0;
@@ -1195,7 +1184,6 @@ a.card:hover {
   display: inline-block;
 }
 
-/* Inventory */
 .inv-search {
   width: 100%;
   height: 44px;
@@ -1265,7 +1253,6 @@ a.card:hover {
   white-space: nowrap;
 }
 
-/* Matrix */
 table.matrix {
   border-collapse: collapse;
   font-family: "Noto Syllabics", var(--sans);
@@ -1316,7 +1303,6 @@ table.matrix td[data-n="0"] {
   color: transparent;
 }
 
-/* Scoreboard */
 .score-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1354,7 +1340,6 @@ table.matrix td[data-n="0"] {
   color: #8b8882;
 }
 
-/* Misc blocks */
 .split-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1444,7 +1429,6 @@ pre.code .c {
   letter-spacing: -0.03em;
 }
 
-/* Footer */
 .footer {
   border-top: 1px solid var(--line);
   padding: clamp(40px, 5vw, 64px) 0 32px;
@@ -1506,7 +1490,6 @@ pre.code .c {
   color: var(--dim);
 }
 
-/* Responsive */
 @media (max-width: 1100px) {
   .section-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1675,8 +1658,6 @@ pre.code .c {
   }
 }
 
-/* Project site: reference hero and single-column research pages. */
-
 .brand {
   font-family: var(--mono);
   font-size: 11px;
@@ -1697,7 +1678,6 @@ pre.code .c {
   background: #0b0b0c;
 }
 
-/* Home */
 .home {
   position: relative;
   min-height: calc(100svh - var(--nav-h));
@@ -1778,7 +1758,6 @@ pre.code .c {
   color: #fff;
 }
 
-/* Paper pages */
 .page-head {
   padding: clamp(52px, 8vh, 92px) 0 clamp(22px, 3.4vh, 36px);
   text-align: center;
@@ -1872,7 +1851,6 @@ pre.code .c {
   margin-bottom: 8px;
 }
 
-/* Simple footer */
 .footer {
   border-top: 1px solid var(--line);
   padding: 0;
@@ -1972,8 +1950,6 @@ pre.code .c {
   }
 }
 
-/* Home: full-bleed landing page with one centred column. */
-
 body.is-home {
   background: #050505;
 }
@@ -1982,7 +1958,6 @@ body.is-home::after {
   opacity: 0.02;
 }
 
-/* Masthead, shared with the reading pages */
 .nav {
   position: relative;
   height: auto;
@@ -2033,7 +2008,6 @@ body.is-home::after {
   color: #ededed;
 }
 
-/* The hero */
 .hero-home {
   min-height: calc(100svh - 76px);
   display: flex;
@@ -2130,8 +2104,6 @@ body.is-home::after {
   }
 }
 
-/* Overview: paper front page using the home page type system. */
-
 body.is-paper {
   background: #050505;
 }
@@ -2140,7 +2112,6 @@ body.is-paper::after {
   opacity: 0.02;
 }
 
-/* Front matter */
 .paper-head {
   padding: clamp(40px, 6.6vh, 74px) var(--pad) clamp(26px, 3.6vh, 40px);
   text-align: center;
@@ -2225,7 +2196,6 @@ body.is-paper::after {
   color: #ffffff;
 }
 
-/* The reading column */
 .paper-body {
   max-width: 1200px;
   margin: 0 auto;
@@ -2310,14 +2280,11 @@ body.is-paper::after {
 
 .mono-inline {
   font-family: var(--mono);
-  /* Inline code sits in running prose, so it takes the prose size, not the
-     11px label size; anything smaller reads as a footnote */
   font-size: 1em;
   letter-spacing: 0;
   color: #c9c6bf;
 }
 
-/* Links inside the reading column */
 .paper-body a {
   color: #ddd9d0;
   text-decoration: none;
@@ -2331,7 +2298,6 @@ body.is-paper::after {
   border-bottom-color: rgba(217, 165, 82, 0.8);
 }
 
-/* The closing section: labelled rows, not a wall of text */
 .paper-body .why-lede {
   max-width: none;
   font-size: clamp(19px, 1.25vw, 21px);
@@ -2431,7 +2397,6 @@ body.is-paper::after {
   border-bottom-color: rgba(255, 255, 255, 0.16);
 }
 
-/* The three figures, as cards */
 .paper-body .why-figures {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2464,7 +2429,6 @@ body.is-paper::after {
   color: #a8a5a0;
 }
 
-/* The five conditions: one column, read top to bottom */
 .paper-body .why-conditions {
   display: block;
   margin-top: clamp(30px, 3.6vh, 38px);
@@ -2530,7 +2494,6 @@ body.is-paper::after {
   }
 }
 
-/* Reference list: a numbered bibliography */
 .paper-body .refs {
   margin-top: clamp(20px, 2.6vh, 28px);
   padding: 0;
@@ -2583,7 +2546,6 @@ body.is-paper::after {
   border-bottom-color: rgba(217, 165, 82, 0.75);
 }
 
-/* The table, inside a card */
 .paper-body .ask-table-card {
   margin-top: clamp(26px, 3.2vh, 34px);
   padding: clamp(20px, 2.2vw, 28px) clamp(20px, 2.4vw, 30px);
@@ -2711,7 +2673,6 @@ body.is-paper::after {
   }
 }
 
-/* Data tables, inside the same card as the overview table */
 .paper-body .table-card {
   margin-top: clamp(32px, 4.2vh, 46px);
   padding: clamp(24px, 2.8vw, 34px) clamp(24px, 2.8vw, 34px);
@@ -2820,7 +2781,6 @@ body.is-paper::after {
   white-space: nowrap;
 }
 
-/* Below this width a table becomes a stack of labelled values */
 @media (max-width: 720px) {
   .paper-body .table-card {
     overflow-x: visible;
@@ -2877,7 +2837,6 @@ body.is-paper::after {
   }
 }
 
-/* One quiet callout box */
 .paper-note {
   margin: clamp(28px, 3.4vh, 38px) 0;
   padding: clamp(22px, 2.4vw, 28px) clamp(22px, 2.8vw, 32px);
@@ -2896,7 +2855,6 @@ body.is-paper::after {
   color: #f2f0eb;
 }
 
-/* Figures as plain numbers, not tiles */
 .paper-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2924,7 +2882,6 @@ body.is-paper::after {
   color: #85827c;
 }
 
-/* Table: rules only */
 .paper-table-wrap {
   margin-top: 20px;
   overflow-x: auto;
@@ -3018,8 +2975,6 @@ body.is-paper::after {
   }
 }
 
-/* Overview section rhythm: a hairline, then a spaced block. */
-
 .paper-body section {
   margin-top: clamp(58px, 7.6vh, 96px);
   padding-top: clamp(28px, 3.4vh, 42px);
@@ -3053,7 +3008,6 @@ body.is-paper::after {
   line-height: 1.86;
 }
 
-/* The summary, set apart from the body at the top of the page */
 .paper-abstract {
   font-size: clamp(18px, 1.2vw, 20.5px);
   line-height: 1.78;
@@ -3062,7 +3016,6 @@ body.is-paper::after {
   border-bottom: 1px solid rgba(255, 255, 255, 0.085);
 }
 
-/* Figures in a row, divided rather than floating */
 .paper-stats {
   margin-top: clamp(28px, 3.6vh, 40px);
   padding-top: clamp(24px, 3vh, 32px);
@@ -3088,7 +3041,6 @@ body.is-paper::after {
   max-width: 30ch;
 }
 
-/* Lists */
 .paper-body ul {
   margin-top: clamp(22px, 2.8vh, 30px);
 }
@@ -3106,7 +3058,6 @@ body.is-paper::after {
   background: rgba(217, 165, 82, 0.7);
 }
 
-/* Table */
 .paper-table th {
   padding-bottom: 13px;
 }
@@ -3139,7 +3090,6 @@ body.is-paper::after {
   }
 }
 
-/* Type corrections for the rebuilt sections */
 .paper-stats span {
   margin-top: 12px;
   max-width: 32ch;
@@ -3169,9 +3119,6 @@ body.is-paper::after {
   font-size: 16.5px;
 }
 
-
-/* Data page: cards and distribution charts. */
-
 .data-body {
   max-width: 1200px;
 }
@@ -3180,7 +3127,6 @@ body.is-paper::after {
   margin-top: clamp(26px, 3.2vh, 34px);
 }
 
-/* A chart lives in the same card as the tables */
 .data-card {
   margin: clamp(32px, 4.2vh, 46px) 0 0;
   padding: clamp(22px, 2.4vw, 30px) clamp(22px, 2.6vw, 32px);
@@ -3223,7 +3169,6 @@ body.is-paper::after {
   margin-top: clamp(26px, 3.2vh, 34px);
 }
 
-/* Horizontal bars, one row per category */
 .hbars {
   display: grid;
   gap: clamp(12px, 1.5vh, 16px);
@@ -3267,7 +3212,6 @@ body.is-paper::after {
   font-variant-numeric: tabular-nums;
 }
 
-/* Vertical histogram */
 .vbars {
   display: flex;
   align-items: flex-end;
@@ -3333,7 +3277,6 @@ body.is-paper::after {
   color: #6c6963;
 }
 
-/* The rank curve */
 .curve {
   display: block;
   width: 100%;
@@ -3365,7 +3308,6 @@ body.is-paper::after {
   min-height: 3px;
 }
 
-/* The bar has to fill the height the markup gives its column */
 .vbar-fill {
   height: 100%;
 }
@@ -3375,7 +3317,6 @@ body.is-paper::after {
   margin: 0 auto;
 }
 
-/* Three tables need a fixed measure so the text column gets the room */
 .paper-body table.split-table,
 .paper-body table.key-table,
 .paper-body table.licence-table {
@@ -3400,13 +3341,11 @@ body.is-paper::after {
 .paper-body table.licence-table th:nth-child(1) { width: 30%; }
 .paper-body table.licence-table th:nth-child(2) { width: 22%; }
 
-/* Keep the licence counts off the text column */
 .paper-body table.licence-table th:nth-child(2),
 .paper-body table.licence-table td:nth-child(2) {
   padding-right: 46px;
 }
 
-/* The plot needs room for the value labels above the tallest bar */
 .vbars {
   margin-top: clamp(46px, 5.2vh, 54px);
 }
@@ -3415,7 +3354,6 @@ body.is-paper::after {
   font-size: 12px;
 }
 
-/* At phone width the chart keeps its shape and drops the fine ticks */
 @media (max-width: 720px) {
   .curve .tick {
     font-size: 26px;
@@ -3429,7 +3367,6 @@ body.is-paper::after {
   }
 }
 
-/* Source disclosure: counts, licences and exact locations */
 .paper-body .src-note {
   display: block;
   margin-top: 5px;
@@ -3444,7 +3381,6 @@ body.is-paper::after {
   color: #9d9992;
 }
 
-/* Demos */
 .lab-controls {
   display: flex;
   flex-wrap: wrap;
@@ -3579,16 +3515,20 @@ body.is-paper::after {
 }
 
 .lab-select-group {
-  padding: 5px 10px 2px;
+  padding: 10px 10px 4px;
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #8b8882;
+  color: #8d8a84;
 }
 
-.lab-select-group:first-child {
-  padding-top: 3px;
+.lab-select-group-wrap + .lab-select-group-wrap {
+  margin-top: 6px;
+}
+
+.lab-select-group-wrap:first-child .lab-select-group {
+  padding-top: 4px;
 }
 
 .lab-select-option {
@@ -3620,13 +3560,10 @@ body.is-paper::after {
   color: #f0eee9;
 }
 
-.lab-select-option[aria-selected="true"]::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--accent);
+.lab-select-option[aria-selected]::before,
+.lab-select-option[aria-selected]::after {
+  content: none !important;
+  display: none !important;
 }
 
 .lab-out {
@@ -3818,7 +3755,6 @@ table.matrix th.rowhead {
     text-align: left;
   }
 
-  /* A phone sees several endings rather than only the row labels */
   table.matrix {
     min-width: 0;
   }
@@ -3848,7 +3784,6 @@ table.matrix th.rowhead {
   }
 }
 
-/* Score cards */
 .scoregrid {
   display: grid;
   gap: 18px;
@@ -3890,13 +3825,11 @@ table.matrix th.rowhead {
   margin-bottom: 0;
 }
 
-/* The demo cards use the figure cards' head rhythm exactly */
 .paper-body .data-card > .card-head {
   margin-bottom: clamp(20px, 2.2vh, 26px);
   align-items: center;
 }
 
-/* Formula block: the score's arithmetic, set apart from the prose and table */
 .scorecard-formula {
   margin: 0 0 24px;
   padding: 18px 20px 16px;
@@ -3986,7 +3919,6 @@ table.matrix th.rowhead {
   color: #e2dfd8;
 }
 
-/* The invented-string example reuses the data table look, flush inside the card */
 .paper-body .scorecard-example .table-card {
   margin-top: 0;
   padding: 0;
@@ -4152,7 +4084,6 @@ table.matrix th.rowhead {
   }
 }
 
-/* Long size strings in a fixed-width column wrap instead of running into the text cell */
 .paper-body table.split-table td.num,
 .paper-body table.key-table td.num,
 .paper-body table.licence-table td.num {
@@ -4161,14 +4092,12 @@ table.matrix th.rowhead {
 
 .paper-body table.split-table th:nth-child(2) { width: 33%; }
 
-/* Key composition table: tighter rows, full width like every other table */
 .paper-body table.key-table th,
 .paper-body table.key-table td {
   padding-top: 11px;
   padding-bottom: 11px;
 }
 
-/* Spacing between a paragraph and the block that follows it */
 .paper-body section > p + .data-card,
 .paper-body section > p + .table-card,
 .paper-body section > p + .lab,
@@ -4179,7 +4108,6 @@ table.matrix th.rowhead {
   margin-top: clamp(24px, 3vh, 34px);
 }
 
-/* The lab's metadata strip: sentence case like every other label on the site */
 .lab-meta {
   justify-content: center;
   gap: 10px 22px;
@@ -4189,13 +4117,11 @@ table.matrix th.rowhead {
   font-size: 11px;
 }
 
-/* The matrix table is wider than a phone; let it scroll inside the page */
 .matrix-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 
-/* Segmented controls and inventory count read as labels, not as shouting */
 .seg button {
   text-transform: none;
   letter-spacing: 0;
@@ -4210,7 +4136,6 @@ table.matrix th.rowhead {
   margin: 10px 0 8px;
 }
 
-/* Demos: breathing room between the controls and the words around them */
 .paper-body .lab + .chips,
 .paper-body .chips + p,
 .paper-body .inv-table + p,
@@ -4218,7 +4143,6 @@ table.matrix th.rowhead {
   margin-top: 1.3em;
 }
 
-/* Experiments: the run pipeline */
 .pipe-figure {
   margin: 0;
 }
@@ -4316,7 +4240,6 @@ table.matrix th.rowhead {
   }
 }
 
-/* One colour marks a baseline everywhere, so no legend is needed */
 .bl,
 .baseline-name {
   color: #93b2c9;
@@ -4353,20 +4276,17 @@ table.matrix th.rowhead {
   opacity: 0.85;
 }
 
-/* Cells sit on one baseline instead of one top edge */
 .paper-body .table-card th,
 .paper-body .table-card td {
   vertical-align: baseline;
 }
 
-/* Spacing inside the inventory block: paper-body p zeroes sibling margins */
 .paper-body .inv-count {
   margin: 16px 0 12px;
   font-size: 11px;
   letter-spacing: 1px;
 }
 
-/* Slim, quiet scrollbars everywhere, instead of the browser's default */
 @supports (-moz-appearance: none) {
   html {
     scrollbar-width: thin;
@@ -4426,7 +4346,6 @@ html::-webkit-scrollbar-thumb:hover {
   background-clip: content-box;
 }
 
-/* The inventory shows whole rows, and slots read as words, not shouters */
 .paper-body .inv-list {
   max-height: 465px;
 }
@@ -4438,7 +4357,6 @@ html::-webkit-scrollbar-thumb:hover {
   color: #a8a5a0;
 }
 
-/* Inventory rows reflow on a phone instead of pushing sideways */
 @media (max-width: 720px) {
   .paper-body .inv-list {
     max-height: 505px;
@@ -4468,7 +4386,6 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* The key chart keeps its type legible on a phone: scroll it sideways */
 .chart {
   scrollbar-width: thin;
   scrollbar-color: rgba(243, 241, 236, 0.22) transparent;
@@ -4504,4 +4421,374 @@ html::-webkit-scrollbar-thumb:hover {
 .chart::-webkit-scrollbar-thumb:hover {
   background: rgba(243, 241, 236, 0.42);
   background-clip: content-box;
+}
+
+.is-ontology .mono-inline {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.paper-body .onto-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(24px, 3vh, 30px);
+}
+
+.onto-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin: 26px 0 16px;
+}
+
+.onto-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.onto-field input,
+.onto-field select {
+  min-width: 190px;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--bg-inset);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.onto-field input::placeholder {
+  color: var(--dim);
+}
+
+.onto-field input:focus,
+.onto-field select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.onto-button {
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.onto-button:hover {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+}
+
+.onto-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  min-height: 720px;
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+}
+
+.onto-canvas {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg-raised);
+}
+
+#onto-graph {
+  display: block;
+  width: 100%;
+  height: 720px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+#onto-graph:active {
+  cursor: grabbing;
+}
+
+.onto-edge {
+  stroke: rgba(231, 228, 220, 0.16);
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.onto-edges,
+.onto-nodes,
+.onto-labels {
+  animation: onto-fade 460ms var(--ease) both;
+}
+
+.onto-nodes {
+  animation-delay: 60ms;
+}
+
+.onto-labels {
+  animation-delay: 150ms;
+}
+
+@keyframes onto-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.onto-node {
+  cursor: pointer;
+  stroke: var(--bg-raised);
+  stroke-width: 1.1;
+  transition: opacity 160ms var(--ease), stroke 160ms var(--ease);
+}
+
+.onto-node:hover,
+.onto-node:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.onto-node.is-selected {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+#onto-graph.is-focus .onto-node {
+  opacity: 0.45;
+}
+
+#onto-graph.is-focus .onto-node.is-lit {
+  opacity: 1;
+}
+
+#onto-graph.is-focus .onto-edge {
+  opacity: 0.06;
+}
+
+#onto-graph.is-focus .onto-edge.is-lit {
+  stroke: rgba(243, 241, 236, 0.5);
+  opacity: 0.8;
+}
+
+.onto-node-label {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  paint-order: stroke;
+  stroke: var(--bg-raised);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.onto-node-label.is-strong {
+  fill: var(--ink);
+  font-size: 11px;
+}
+
+.onto-tooltip {
+  position: absolute;
+  z-index: 5;
+  max-width: 220px;
+  padding: 7px 9px;
+  border: 1px solid var(--line-strong);
+  background: #111113;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.onto-detail {
+  min-width: 0;
+  padding: 22px 20px 26px;
+  border-left: 1px solid var(--line);
+  background: var(--bg-inset);
+  overflow-y: auto;
+  max-height: 720px;
+}
+
+.onto-detail-kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.onto-detail h3 {
+  margin: 7px 0 10px;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.onto-detail p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.onto-small {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  color: var(--dim) !important;
+}
+
+.onto-gloss {
+  color: var(--ink-soft) !important;
+  font-style: italic;
+}
+
+.onto-detail-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+.onto-seg {
+  margin-top: 12px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.onto-seg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.onto-seg-head .tag {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.onto-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 9px 0 7px;
+}
+
+.onto-piece {
+  padding: 4px 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-raised);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.onto-seg-meta {
+  font-family: var(--mono);
+  font-size: 9.5px !important;
+  line-height: 1.5 !important;
+  color: var(--dim) !important;
+  overflow-wrap: anywhere;
+}
+
+.onto-word-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0 12px;
+}
+
+.onto-word-link {
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 3px 6px;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.onto-word-link:hover {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+}
+
+.onto-mini-callout {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+
+@media (max-width: 1120px) {
+  .onto-stage {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+}
+
+@media (max-width: 900px) {
+  .paper-body .onto-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .onto-stage {
+    grid-template-columns: 1fr;
+  }
+  .onto-detail {
+    max-height: none;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  #onto-graph {
+    height: 560px;
+  }
+}
+
+@media (max-width: 620px) {
+  .onto-field {
+    flex: 1 1 100%;
+  }
+  .onto-field input,
+  .onto-field select {
+    width: 100%;
+    min-width: 0;
+  }
+  .onto-toolbar {
+    align-items: stretch;
+  }
+  #onto-graph {
+    height: 480px;
+  }
 }

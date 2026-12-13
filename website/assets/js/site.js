@@ -43,7 +43,6 @@
     return v.toFixed(digits).replace(/0+$/, "").replace(/\.$/, "");
   }
 
-  /* Grouped bars */
   function groupedBars(spec) {
     var W = 900;
     var H = spec.height || 340;
@@ -110,7 +109,6 @@
     return svg;
   }
 
-  /* Horizontal bars */
   function horizontalBars(spec) {
     var rows = spec.rows;
     var W = 900;
@@ -179,7 +177,6 @@
     return svg;
   }
 
-  /* Specs */
   var CHARTS = {
     budget: function (f) {
       return {
@@ -365,8 +362,7 @@
   });
 })();
 
-/* Study figures and tables.
-   Values come from assets/data/figures.json, built from results/*.json. */
+  /* Values come from assets/data/figures.json. */
 (function () {
   "use strict";
 
@@ -401,7 +397,6 @@
     samds_fixed: "SAMDS on fixed-width pieces"
   };
 
-  /* Helpers */
   function el(n, a) {
     var node = document.createElementNS(NS, n);
     for (var k in a) {
@@ -463,7 +458,6 @@
     return "smaller than the minimum effect";
   }
 
-  /* Styles */
   var CSS = [
     ".figure.is-plain{border:0;background:transparent;padding:0;margin:clamp(30px,4vh,44px) 0}",
     ".fig-body .data-card{margin:0;background:#0c0c0e;border:1px solid rgba(255,255,255,0.09)}",
@@ -535,7 +529,6 @@
     document.head.appendChild(s);
   }
 
-  /* Framing */
   function svgFrame(w, h, alt, minWidth) {
     var svg = el("svg", {
       viewBox: "0 0 " + w + " " + h,
@@ -596,7 +589,6 @@
     return Math.round(v).toLocaleString("en-US");
   }
 
-  /* One figure: the Data page card with a header and a body. */
   function figureCard(title, unit, body) {
     var card = hnode("div", "data-card");
     var head = hnode("div", "card-head");
@@ -634,8 +626,7 @@
     return row;
   }
 
-  /* Diagram kit */
-  /* One drawing language: titled box, zone, solid data arrow, dashed external arrow. */
+  /* Solid arrow: data. Dashed arrow: external. */
   function mapKit(viewBox, alt, tag) {
     var svg = el("svg", { viewBox: viewBox, class: "fx-map", role: "img", "aria-label": alt });
     svg.style.minWidth = "700px";
@@ -689,7 +680,6 @@
     return { svg: svg, wrap: wrap, label: label, box: box, link: link };
   }
 
-  /* F1 flow */
   function pipeline(s) {
     var m = s.meta;
     var alt = "System map. The text passes into one training run, which holds the tokenizer and the language model, and comes out as two scores: boundary F1 against the key, and bits per character on held-out text. The human key reaches the boundary score only, by a scoring path outside the run.";
@@ -714,7 +704,6 @@
     return { body: figureCard("One run, from text to two scores", "system map", k.wrap), alt: alt, table: null };
   }
 
-  /* F2 split */
   function splitDemo(s) {
     var ex = s.example;
     var rows = [["Human key", ex.key_split.join(" | "), "printed"]];
@@ -749,7 +738,6 @@
     };
   }
 
-  /* F3 split */
   function dataSplit(s) {
     var m = s.meta;
     var body = hnode("div");
@@ -792,7 +780,6 @@
     };
   }
 
-  /* F5 setup */
   function setup(s) {
     var m = s.meta;
     var alt = "Training setup map. The text passes into one training run, which holds the model and the schedule. The run produces a model of " + num(m.params_small) + " or " + num(m.params_large) + " parameters, scored on held-out text that shares no document with training. A tuning path outside the run, on development text only, sets width and dropout.";
@@ -817,7 +804,6 @@
     return { body: figureCard("The training setup", "system map", k.wrap), alt: alt, table: null };
   }
 
-  /* F6 gates */
   function validation(s) {
     var m = s.meta;
     var list = hnode("div", "fx-ledger");
@@ -841,7 +827,6 @@
     };
   }
 
-  /* R1 scatter */
   function scatter(s) {
     var W = 900, H = 430, m = { t: 34, r: 24, b: 62, l: 64 };
     var pts = s.systems.filter(function (x) { return isNum(x.f1) && isNum(x.bpc); });
@@ -911,7 +896,6 @@
     };
   }
 
-  /* R2 bars */
   function neuralBars(s) {
     var rows = s.neural.slice();
     var W = 900, rowH = 46, m = { t: 46, r: 96, b: 58, l: 238 };
@@ -964,7 +948,6 @@
     };
   }
 
-  /* R3 key */
   function keyBars(s) {
     var fst = s.systems[0];
     var arms = s.systems.filter(function (x) { return x.id !== "fst"; })
@@ -1028,7 +1011,6 @@
     };
   }
 
-  /* R4 gate */
   function gateFig(s) {
     var fst = s.systems[0];
     var W = 900, H = 322;
@@ -1086,7 +1068,6 @@
     };
   }
 
-  /* R5 strip */
   function countStrip(s) {
     var rows = s.count.filter(function (r) { return isNum(r.delta); });
     var W = 900, rowH = 36, m = { t: 48, r: 40, b: 58, l: 268 };
@@ -1126,7 +1107,6 @@
     };
   }
 
-  /* R6 forest */
   function forest(s) {
     var rows = s.followup.filter(function (r) { return r.id !== "P10"; });
     var W = 900, rowH = 44, m = { t: 54, r: 120, b: 62, l: 250 };
@@ -1192,7 +1172,6 @@
     };
   }
 
-  /* R7 runs */
   function runsBars(s) {
     var rows = s.runs;
     var W = 900, H = 330, m = { t: 34, r: 16, b: 92, l: 46 };
@@ -1225,7 +1204,6 @@
     };
   }
 
-  /* Tables */
   function headlineTable(s) {
     var rows = [];
     s.systems.forEach(function (x) {
@@ -1270,7 +1248,6 @@
 
   function followTable(s) { return forest(s).table; }
 
-  /* Mount */
   var FIGURES = {
     F1: pipeline, F2: splitDemo, F3: dataSplit,
     F5: setup, F6: validation,
@@ -1307,7 +1284,6 @@
           holder.setAttribute("aria-label", out.alt);
         }
         if (title) {
-          /* The same card the experiments page uses: a title row, then the plot. */
           node.className = "figure is-plain";
           var card = figureCard(title, null, out.body);
           if (note) card.appendChild(hnode("p", "card-note", note));
@@ -1318,7 +1294,6 @@
       }
       var details = node.querySelector(".figdata");
       if (details && title) {
-        /* The card carries the numbers in its note now. */
         details.parentNode.removeChild(details);
         details = null;
       }

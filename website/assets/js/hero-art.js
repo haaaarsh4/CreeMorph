@@ -1,8 +1,4 @@
-/* Plains Cree camp, drawn as ASCII.
-   A tipi camp on the prairie: nine cones in three depths, poles crossing above
-   each apex, horizon, grass. Everything is drawn as characters on a grid laid
-   over the canvas, so the picture is real ASCII rather than a filtered image.
-   Static by design; it redraws only when the canvas changes size. */
+/* Plains Cree camp, drawn as ASCII. */
 (function () {
   'use strict';
 
@@ -30,7 +26,6 @@
     LU[yi][xi] = lum;
   }
 
-  // pick a stroke glyph that follows the direction of the line
   function glyph(dx, dy) {
     var adx = Math.abs(dx), ady = Math.abs(dy);
     if (ady <= 0.55 * adx) return '-';
@@ -55,14 +50,13 @@
   function tipi(cx, base, hw, apex, lum, detail, poles) {
     var h = base - apex, k, y, x, t, halfw, u, v, hh, dens;
 
-    // poles first: the cone is drawn over where they enter it
+  // Poles first: the cone is drawn over where they enter it.
     var ws = [-0.52, -0.30, -0.06, 0.20, 0.46].slice(0, poles);
     for (k = 0; k < ws.length; k++) {
       var top = apex - h * (0.10 + 0.04 * ((k * 5) % 3) / 2);
       seg(cx + ws[k] * hw * 0.04, apex + h * 0.13, cx + ws[k] * hw * 0.42, top, lum * 0.40);
     }
 
-    // canvas: a halftone of dots, denser on the sunlit left flank
     for (y = Math.ceil(apex) + 1; y < base; y++) {
       t = (y - apex) / h;
       halfw = hw * t;
@@ -85,24 +79,20 @@
       }
     }
 
-    // silhouette
     seg(cx - hw, base, cx, apex, lum, 0.30, true);
     seg(cx, apex, cx + hw, base, lum, 0.30, true);
 
-    // ground line and doorway posts
     seg(cx - hw * 0.97, base, cx - hw * 0.21, base, lum * 0.72);
     seg(cx + hw * 0.21, base, cx + hw * 0.97, base, lum * 0.72);
     seg(cx - hw * 0.21, base, cx - hw * 0.15, base - h * 0.13, lum * 0.86);
     seg(cx + hw * 0.21, base, cx + hw * 0.15, base - h * 0.13, lum * 0.86);
 
-    // shadow pooling at the base
     var sw = hw * 0.92;
     for (var sx = -sw; sx <= sw; sx += 0.9) {
       put(cx + sx, base + 0.6, '-', 0.30 * lum);
       if (Math.abs(sx) < sw * 0.6) put(cx + sx, base + 1.4, '.', 0.20 * lum);
     }
 
-    // flap line and, on the near tipis, the canvas seam
     if (detail) {
       seg(cx - hw * 0.27, apex + h * 0.28, cx + hw * 0.27, apex + h * 0.28, lum * 0.45);
       seg(cx, apex + h * 0.30, cx, base - h * 0.12, lum * 0.34);
@@ -118,8 +108,7 @@
     art.w = Math.max(160, Math.round(rect.width));
     art.h = Math.max(140, Math.round(rect.height));
 
-    // whole-pixel cells: fractional cell heights beat against the pixel grid
-    // and print as horizontal bands
+  // Whole-pixel cells: fractional heights print as horizontal bands.
     cellW = Math.max(3, Math.round(art.w / 235));
     cellH = cellW * 2;
     cols = Math.max(96, Math.floor(art.w / cellW));
@@ -134,7 +123,6 @@
     var COLS = cols, ROWS = rows;
     var HOR = ROWS * 0.615;
 
-    // horizon and treeline
     for (var x = 0; x < COLS; x++) {
       put(x, ridgeY(x), '-', 0.26);
       if (x < COLS * 0.27 && x % 2 === 0) {
@@ -143,7 +131,6 @@
       }
     }
 
-    // prairie: short dashes that lengthen toward the viewer
     var seed = 12345;
     function rnd() { seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF; return seed / 0x7FFFFFFF; }
     for (var y = Math.ceil(HOR) + 2; y < ROWS - 3; y++) {
@@ -156,7 +143,6 @@
       }
     }
 
-    // the camp, far to near
     tipi(COLS * 0.530, ROWS * 0.740, COLS * 0.034, ROWS * 0.505, 0.34, 0, 4);
     tipi(COLS * 0.610, ROWS * 0.772, COLS * 0.028, ROWS * 0.535, 0.34, 0, 3);
     tipi(COLS * 0.865, ROWS * 0.775, COLS * 0.040, ROWS * 0.500, 0.34, 0, 4);
@@ -167,7 +153,6 @@
     tipi(COLS * 0.735, ROWS * 0.895, COLS * 0.084, ROWS * 0.320, 0.70, 1, 5);
     tipi(COLS * 0.445, ROWS * 0.880, COLS * 0.125, ROWS * 0.150, 1.00, 1, 6);
 
-    // grass tufts in front
     for (var t = 0; t < 16; t++) {
       var tx = 3 + rnd() * (COLS - 7);
       var ty2 = HOR + 3 + rnd() * (ROWS - HOR - 7);

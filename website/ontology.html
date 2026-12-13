@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ontology &middot; Cree Morphology Without A Key</title>
+<meta name="description" content="An evidence-first RDF/OWL ontology and knowledge graph for the Plains Cree morphology research project: observed surfaces, segmentations, candidates, sources and the limits of validation.">
+<link rel="stylesheet" href="assets/css/site.css?v=20261213i">
+</head>
+<body class="is-paper is-ontology">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./">PLAINS CREE</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="overview">Overview</a>
+      <a href="data">Data</a>
+      <a href="ontology" aria-current="page">Ontology</a>
+      <a href="experiments">Experiments</a>
+      <a href="results">Results</a>
+      <a href="demos">Demos</a>
+      <a href="future">Future</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="paper-head">
+    <h1>What a graph can say</h1>
+  </header>
+
+  <article class="paper-body">
+    <p class="paper-abstract">An RDF/OWL ontology and evidence graph for the released Plains Cree benchmark, the human-printed key, the GiellaLT inventory, and the methods that produced them. It separates an observed string, a segmentation occurrence, a recurring surface, a candidate morpheme, and a validated morpheme. The released graph asserts <strong>zero validated morphemes</strong>; that is a finding, not a gap to fill by assertion.</p>
+
+    <div class="why-figures onto-stats">
+      <div class="why-figure"><b>1,578</b><span>Benchmark word forms</span></div>
+      <div class="why-figure"><b>7,559</b><span>Observed FST surfaces</span></div>
+      <div class="why-figure"><b>4,105</b><span>Candidate morphemes</span></div>
+      <div class="why-figure"><b>0</b><span>Validated morphemes</span></div>
+    </div>
+
+    <section id="why">
+      <h2>The representation is the argument</h2>
+      <p>The study asks whether reusable morphology can be learned from raw Plains Cree text and whether that structure helps on unseen forms. A graph cannot answer that question. It can keep the evidence honest while the experiments do.</p>
+      <p>A direct edge from a word to a morpheme would erase the things that matter: where a piece starts and ends, which source printed it, whether an analyser or a person produced it, and whether anyone independently checked it. The graph therefore <strong>reifies the segmentation</strong>. The word points to an analysis; the analysis points to ordered component occurrences; each occurrence points to a surface; every analysis carries an evidence record.</p>
+
+      <div class="paper-note">
+        <p><strong>Epistemic rule.</strong> A recurring character sequence is not a morpheme. An FST analysis is evidence of the analyser's analysis, not independent truth. The human key validates printed splits, not the lexical identity of every piece. No LLM-generated gloss, category or role is stored as fact.</p>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <caption>Five levels the graph keeps apart</caption>
+          <thead><tr><th>Level</th><th>What it is</th><th>Class</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Level">Surface string</td><td data-label="What it is">An exact written sequence in a stated orthography and dialect. Shared by string identity, never by linguistic identity.</td><td class="mono" data-label="Class">crm:SurfaceString</td></tr>
+            <tr><td data-label="Level">Observed surface</td><td data-label="What it is">A recurring surface in the FST inventory, with training token and type frequencies and observed positions.</td><td class="mono" data-label="Class">crm:MorphemeSurface</td></tr>
+            <tr><td data-label="Level">Occurrence</td><td data-label="What it is">One ordered component in one segmentation, with a zero-based index and half-open character offsets.</td><td class="mono" data-label="Class">crm:SegmentationComponent</td></tr>
+            <tr><td data-label="Level">Candidate</td><td data-label="What it is">A hypothesis that a recurring surface is a morphological unit. The builder marks every candidate <span class="mono-inline">unvalidated</span>.</td><td class="mono" data-label="Class">crm:CandidateMorpheme</td></tr>
+            <tr><td data-label="Level">Validated morpheme</td><td data-label="What it is">A unit with a named validation record and a source-supported role. The released graph contains none.</td><td class="mono" data-label="Class">crm:ValidatedMorpheme</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="explore">
+      <h2>Explore the released graph</h2>
+      <p>The default drawing groups nine recurring surfaces, taken below the four most widely distributed so the picture divides into readable neighbourhoods, with released word forms that occur with them. Lines are <em>occurrence</em> links, not claims of morpheme identity. Select a surface to see how often it recurs and in which observed positions; select a word to see every released segmentation side by side.</p>
+
+      <div class="onto-toolbar" role="group" aria-label="Graph controls">
+        <label class="onto-field">
+          <span>Find</span>
+          <input id="onto-search" type="search" autocomplete="off" placeholder="word or surface, e.g. maskwa">
+        </label>
+        <label class="onto-field">
+          <span>View</span>
+          <select id="onto-view">
+            <option value="shared">Shared surfaces</option>
+            <option value="reuse">suffix_only words</option>
+            <option value="key">Human key only</option>
+            <option value="benchmark">Benchmark only</option>
+          </select>
+        </label>
+        <button class="onto-button" id="onto-reset" type="button">Reset</button>
+      </div>
+
+      <div class="onto-stage">
+        <div class="onto-canvas" id="onto-canvas">
+          <svg id="onto-graph" role="img" aria-label="Interactive bipartite graph of released Plains Cree word forms and recurring FST surfaces"></svg>
+          <div class="onto-tooltip" id="onto-tooltip" hidden></div>
+        </div>
+        <aside class="onto-detail" id="onto-detail" aria-live="polite">
+          <p class="onto-detail-kicker">Selection</p>
+          <h3>Pick a node</h3>
+          <p>Choose a surface to inspect its frequency and positions, or a word to compare the FST and human-key analyses without merging them.</p>
+          <p class="onto-small">Scroll to zoom, drag to pan. Click a node for its evidence. On a narrow screen the drawing keeps five surface groups; search for any exact form.</p>
+        </aside>
+      </div>
+      <p>The graph is a filtered view of <span class="mono-inline">data/ontology/knowledge_graph.jsonld</span>. It adds no facts. The JSON-LD is the authority; this page is a reader. Colour marks one recurring surface and the words filed under it; that grouping is a reading aid, not a morpheme class. On a narrow screen the drawing keeps five surface groups for legibility; search remains exact and the detail panel still opens any released node.</p>
+
+      <div class="table-card">
+        <table>
+          <caption>Structural facts about the released incidence graph</caption>
+          <thead><tr><th>Measure</th><th class="num">Value</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Measure">Bipartite components</td><td class="num" id="onto-find-components" data-label="Value">—</td></tr>
+            <tr><td data-label="Measure">Nodes in the largest component</td><td class="num" id="onto-find-largest" data-label="Value">—</td></tr>
+            <tr><td data-label="Measure">Surfaces observed in more than one position</td><td class="num" id="onto-find-positions" data-label="Value">—</td></tr>
+            <tr><td data-label="Measure">Benchmark surfaces also seen in training</td><td class="num" id="onto-find-overlap" data-label="Value">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>These are structural facts about the released incidence graph. They are not Cree grammatical categories, word families, or evidence that a surface is a morpheme. The drawing shows a bounded slice; use the view selector or search to reach the rest.</p>
+
+      <div class="table-card">
+        <table id="onto-top-table">
+          <caption>Most widely shared recurring surfaces (descriptive degree)</caption>
+          <thead><tr><th>Surface</th><th class="num">Released words</th><th class="num">Training types</th><th class="num">Training tokens</th></tr></thead>
+          <tbody><tr><td colspan="4">Loading graph analysis…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="evidence">
+      <h2>Every assertion has a warrant</h2>
+      <p>Evidence is a first-class node, not a footnote. Each record names a method, a dataset, a source, and an epistemic status. The FST record is <span class="mono-inline">analyser-derived</span>; the human-key record is <span class="mono-inline">human-attested</span> only where the row's audit supports it.</p>
+      <div class="table-card">
+        <table id="onto-evidence-table">
+          <caption>Evidence records by method, status and dataset</caption>
+          <thead><tr><th>Method</th><th>Status</th><th>Dataset</th><th class="num">Records</th></tr></thead>
+          <tbody><tr><td colspan="4">Loading evidence ledger…</td></tr></tbody>
+        </table>
+      </div>
+      <p>The evidence ledger is generated from the graph. It is not a confidence score; a status says what kind of warrant exists.</p>
+
+      <div class="table-card">
+        <table>
+          <caption>Human key rows by dialect and audit status</caption>
+          <thead><tr><th>Group</th><th class="num">Rows</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Group">Plains Cree</td><td class="num" id="onto-key-plains" data-label="Rows">—</td></tr>
+            <tr><td data-label="Group">Woods Cree</td><td class="num" id="onto-key-woods" data-label="Rows">—</td></tr>
+            <tr><td data-label="Group">Swampy Cree</td><td class="num" id="onto-key-swampy" data-label="Rows">—</td></tr>
+            <tr><td data-label="Group">Verified or corrected</td><td class="num" id="onto-key-verified" data-label="Rows">—</td></tr>
+            <tr><td data-label="Group">Contested or rejected</td><td class="num" id="onto-key-contested" data-label="Rows">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Dialect rows and audit rows are counted from different fields, so they overlap rather than sum. A Woods Cree row is never filed as Plains evidence.</p>
+    </section>
+
+    <section id="composition">
+      <h2>What the benchmark can test</h2>
+      <p>The project's composition buckets are a research operationalisation, not a linguistic theory. They are recomputed from the released benchmark and checked against the published aggregate before the graph is written.</p>
+      <div class="table-card">
+        <table>
+          <caption>Composition buckets recomputed from the released benchmark</caption>
+          <thead><tr><th>Bucket</th><th class="num">Items</th><th>What the label means</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Bucket"><span class="mono-inline">monomorphemic</span></td><td class="num" data-label="Items">395</td><td data-label="What the label means">No FST boundary.</td></tr>
+            <tr><td data-label="Bucket"><span class="mono-inline">both_known</span></td><td class="num" data-label="Items">731</td><td data-label="What the label means">Every FST morph was seen in training.</td></tr>
+            <tr><td data-label="Bucket"><span class="mono-inline">suffix_only</span></td><td class="num" data-label="Items">437</td><td data-label="What the label means">The final morph was seen, the stem morph was not.</td></tr>
+            <tr><td data-label="Bucket"><span class="mono-inline">stem_only</span></td><td class="num" data-label="Items">15</td><td data-label="What the label means">The final morph was unseen, some stem morph was seen.</td></tr>
+            <tr><td data-label="Bucket"><span class="mono-inline">neither</span></td><td class="num" data-label="Items">0</td><td data-label="What the label means">No component was seen.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Reuse is the hard bucket.</strong> The graph connects every benchmark item to its bucket and to the surfaces that license the label. It does not treat a bucket label as a morphological category.</p>
+    </section>
+
+    <section id="refuses">
+      <h2>What the graph refuses to say</h2>
+      <div class="table-card">
+        <table>
+          <caption>Claims the graph does not make</caption>
+          <thead><tr><th>Claim</th><th>Why it is withheld</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Claim">No validated morphemes</td><td data-label="Why it is withheld">The 4,105 candidates are hypotheses. None has a <span class="mono-inline">crm:ValidationRecord</span>; none is typed as a root, stem, prefix, preverb or suffix.</td></tr>
+            <tr><td data-label="Claim">No allomorphy from clustering</td><td data-label="Why it is withheld">The 499 surface clusters are exploratory. The released graph records only the published largest clusters as <span class="mono-inline">crm:SurfaceCluster</span>, never as <span class="mono-inline">crm:Allomorph</span>.</td></tr>
+            <tr><td data-label="Claim">No dialect pooling</td><td data-label="Why it is withheld">Plains, Woods and Swampy Cree are separate nodes. The 432 Woods rows and 2 Swampy rows are never counted as Plains evidence.</td></tr>
+            <tr><td data-label="Claim">No invented glosses</td><td data-label="Why it is withheld">Glosses are copied only from the human key. The graph does not translate Cree or infer meanings from distribution.</td></tr>
+            <tr><td data-label="Claim">No grammatical position from string position</td><td data-label="Why it is withheld"><span class="mono-inline">initial</span>, <span class="mono-inline">medial</span>, <span class="mono-inline">final</span> and <span class="mono-inline">only</span> are observed positions. They are not prefix/suffix labels.</td></tr>
+            <tr><td data-label="Claim">No generalisation claim</td><td data-label="Why it is withheld">Graph degree, shared surfaces and co-occurrence are descriptive. They do not show that a model generalises, nor that a recurring piece is a morpheme.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="review">
+      <h2>A queue, not an oracle</h2>
+      <p>The Thoughtworks-style workflow separates extraction from decision. The build writes a deterministic <span class="mono-inline">review_queue.json</span> with <strong id="onto-queue-count">—</strong> pending items: candidate-morpheme questions, contested human-key rows, and exploratory clusters. An LLM or a linguist may propose an answer there. Only a named validation record can change the graph, and this build accepts none.</p>
+      <p>The queue is not a training set, a label source, or a claim that an LLM is a linguistic expert. The build does not call an LLM.</p>
+    </section>
+
+    <section id="sources">
+      <h2>Sources, methods and downloads</h2>
+      <p>The graph can be read without this website. The ontology, SHACL shapes, context, queries and instance graph are ordinary files in the repository.</p>
+      <div class="table-card">
+        <table>
+          <caption>Files in the repository</caption>
+          <thead><tr><th>File</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td data-label="File"><a href="https://github.com/haaaarsh4/cree-morphology-research/blob/main/ontology/cree-morphology.ttl">cree-morphology.ttl</a></td><td data-label="What it is">Ontology (Turtle)</td></tr>
+            <tr><td data-label="File"><a href="https://github.com/haaaarsh4/cree-morphology-research/blob/main/ontology/shapes.ttl">shapes.ttl</a></td><td data-label="What it is">SHACL shapes</td></tr>
+            <tr><td data-label="File"><a href="https://github.com/haaaarsh4/cree-morphology-research/blob/main/ontology/context.jsonld">context.jsonld</a></td><td data-label="What it is">JSON-LD context</td></tr>
+            <tr><td data-label="File"><a href="https://github.com/haaaarsh4/cree-morphology-research/blob/main/ontology/queries.rq">queries.rq</a></td><td data-label="What it is">SPARQL queries</td></tr>
+            <tr><td data-label="File"><a href="https://github.com/haaaarsh4/cree-morphology-research/blob/main/data/ontology/knowledge_graph.jsonld">knowledge_graph.jsonld</a></td><td data-label="What it is">Knowledge graph (JSON-LD)</td></tr>
+            <tr><td data-label="File"><a href="https://github.com/haaaarsh4/cree-morphology-research/blob/main/data/ontology/review_queue.json">review_queue.json</a></td><td data-label="What it is">Review queue</td></tr>
+            <tr><td data-label="File"><a href="https://github.com/haaaarsh4/cree-morphology-research/blob/main/ontology/RESEARCH.md">RESEARCH.md</a></td><td data-label="What it is">Research &amp; architecture</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-card">
+        <table id="onto-sources-table">
+          <caption>Human-key, corpus and external sources</caption>
+          <thead><tr><th>Source</th><th>Licence</th><th>Use</th></tr></thead>
+          <tbody><tr><td colspan="3">Loading sources…</td></tr></tbody>
+        </table>
+      </div>
+      <p>Each source document is a node in the graph with its URL and licence. The ontology does not relicense the underlying texts. The human-key v2 file has 469 Plains rows over 462 distinct Plains words (seven conflict rows repeat a word); the older v1 summary reports 463. Both figures are recorded rather than silently reconciled.</p>
+    </section>
+
+    <section id="cite">
+      <h2>Cite the representation</h2>
+      <p>Ontology version 1.0.0, created 8 December 2026. The canonical IRI is <span class="mono-inline">https://haaaarsh4.github.io/cree-morphology-research/ontology</span>; the version IRI is <span class="mono-inline">…/ontology/1.0.0</span>. Cite the repository and the version; cite the underlying sources for the Cree forms and glosses.</p>
+      <p>Validation: <span class="mono-inline">python3 -m cree_morphology.ontology.validate</span>. The validator checks 31,543 nodes, every component join, every evidence record, dialect separation, the composition counts and the zero-validated boundary. It is a project invariant checker, not a general OWL reasoner.</p>
+    </section>
+  </article>
+</main>
+
+<script src="assets/js/ontology.js?v=20261208q"></script>
+</body>
+</html>

@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""Serve this folder with clean, canonical URLs.
-
-    /               -> index.html
-    /results        -> results.html
-    /results.html   -> 301 /results        (so an old tab lands on the clean path)
-    /index.html     -> 301 /
-    /record         -> 301 /future          (the page was renamed)
-
-Every page answers at one address only; the .html form redirects to it. Run:
-
-    python3 website/serve.py            # 127.0.0.1:4180
-    python3 website/serve.py 8000       # another port
-    make site                           # the same, from the repository root
-"""
+"""Serve website/ at clean URLs; the .html form redirects to it."""
 
 import functools
 import http.server
@@ -22,7 +9,7 @@ import urllib.parse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
-# Old addresses that still deserve an answer, in one hop.
+
 ALIASES = {"/record": "/future", "/record.html": "/future", "/index": "/"}
 
 
@@ -66,6 +53,12 @@ class CleanURLHandler(http.server.SimpleHTTPRequestHandler):
             if os.path.exists(page):
                 return page
         return resolved
+
+    def end_headers(self):
+        tail = self.path.rsplit("/", 1)[-1]
+        if tail == "" or "." not in tail or tail.endswith(".html"):
+            self.send_header("Cache-Control", "no-store")
+        super().end_headers()
 
     def list_directory(self, path):
         # No directory listings: the folder tree is not part of the site.

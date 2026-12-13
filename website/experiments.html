@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiments &middot; Cree Morphology Without A Key</title>
 <meta name="description" content="How the comparison was built: the text, the seven systems, the training, the two scores and the five gates a result has to clear.">
-<link rel="stylesheet" href="assets/css/site.css?v=20261219s">
+<link rel="stylesheet" href="assets/css/site.css?v=20261213i">
 </head>
 <body class="is-paper">
 <a class="skip" href="#main">Skip to content</a>
@@ -16,6 +16,7 @@
     <nav class="nav-links" aria-label="Primary">
       <a href="overview">Overview</a>
       <a href="data">Data</a>
+      <a href="ontology">Ontology</a>
       <a href="experiments" aria-current="page">Experiments</a>
       <a href="results">Results</a>
       <a href="demos">Demos</a>
@@ -31,7 +32,7 @@
 
   <article class="paper-body">
 
-    <p class="paper-abstract">Does cutting Plains Cree words into their meaningful parts help a language model? This page sets out the text, the systems, the training and the two scores, so the answer on the <a href="results">results page</a> can be checked rather than trusted.</p>
+    <p class="paper-abstract">Does cutting Plains Cree words into their meaningful parts help a language model? This page sets out the text, the systems, the training and the two scores, then the five later blocks that change the vocabulary, the feature or the model, so the answer on the <a href="results">results page</a> can be checked rather than trusted.</p>
 
     <section id="question">
       <h2>The question</h2>
@@ -146,9 +147,29 @@
               <td data-label="Description">A hand-built dictionary and grammar that returns the morphemes of a word it knows. It is the ceiling the others are measured against, not a competitor.</td>
             </tr>
             <tr>
-              <td data-label="System"><strong>Position and boundary features</strong></td>
-              <td data-label="Needs">BPE pieces plus features</td>
-              <td data-label="Description">BPE pieces, plus where each piece sits inside a morpheme, whether it ends at a boundary, or both. Scored on language-model cost only.</td>
+              <td data-label="System"><strong>Position feature, read from the past</strong></td>
+              <td data-label="Needs">BPE pieces plus one feature</td>
+              <td data-label="Description">BPE pieces, plus where each piece sits inside a morpheme, computed from the text before the piece only. Scored on language-model cost only.</td>
+            </tr>
+            <tr>
+              <td data-label="System"><strong>Unigram at a larger vocabulary</strong></td>
+              <td data-label="Needs">Text alone</td>
+              <td data-label="Description">The same unigram method with 4,096 to 32,000 pieces, compared with BPE at the same size. The main block's 1,024 pieces is one point on this scale.</td>
+            </tr>
+            <tr>
+              <td data-label="System"><strong>Morfessor, uncapped</strong></td>
+              <td data-label="Needs">Text alone</td>
+              <td data-label="Description">Morfessor fitted on every word type instead of a 1,024-piece cap, which gives 63,934 pieces. It has no same-size BPE partner, so it is compared with BPE at 4,096.</td>
+            </tr>
+            <tr>
+              <td data-label="System"><strong>The count prior inside training</strong></td>
+              <td data-label="Needs">Text alone</td>
+              <td data-label="Description">A Kneser-Ney model over the same BPE pieces, mixed into the training loss as a weighted term instead of added after training.</td>
+            </tr>
+            <tr>
+              <td data-label="System"><strong>Latent-slot character model</strong></td>
+              <td data-label="Needs">Text alone</td>
+              <td data-label="Description">A character model with seven ordered slot states and no boundary labels. Its state changes are read as boundaries and scored against the key.</td>
             </tr>
             <tr>
               <td data-label="System"><strong>StateMorph</strong></td>
@@ -173,6 +194,8 @@
       <p>The model has 4 layers, 4 attention heads, a context of 128 pieces and a vocabulary of 1,024. Each system is trained 8 epochs on ten seeds and scored on text that shares no document with training.</p>
 
       <p>One thing is not constant, and it is recorded rather than hidden: width and dropout were tuned per system on development text, from a 12-point grid, in 84 short runs, before the test text was opened. A system therefore holds 941,312 or 3,455,488 parameters depending on which width won.</p>
+
+      <p>The blocks that follow change the budget, and each change is fixed before its runs. The vocabulary block uses 4,096 to 32,000 pieces, four epochs, and a development-only search over four model sizes (64 to 160 wide, 2 to 4 deep). The prefix-only block uses the main block's configuration, eight epochs and twenty seeds. The count-prior block uses the same pieces and twenty seeds. The latent-slot block uses a character model 128 wide and 2 deep, three epochs and twenty seeds.</p>
 
       <figure class="figure is-plain" data-fig="F5"><div class="fig-body"></div></figure>
     </section>
@@ -260,17 +283,71 @@
       </div>
     </section>
 
+    <section id="blocks">
+      <h2>The blocks after the main comparison</h2>
+
+      <p>The main comparison answers one question at one budget. Five later blocks ask what happens when the budget, the feature or the model changes. Each one was fixed in writing before its runs, and each one is reported on the <a href="results">results page</a> whether it found something or not.</p>
+
+      <div class="table-card">
+        <table>
+          <caption>What each later block varied, and what it decided</caption>
+          <thead>
+            <tr>
+              <th scope="col">Block</th>
+              <th scope="col">Question</th>
+              <th scope="col">What was varied</th>
+              <th scope="col">What it decided</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Block"><strong>Key at full vocabulary</strong></td>
+              <td data-label="Question">Was the 0.33 a cap?</td>
+              <td data-label="What was varied">The 1,024-piece and 30,000-type limit, removed; transductive and spelling variants added.</td>
+              <td data-label="What it decided">Yes. Morfessor gains 0.2198 F1 and unigram 0.1225; SAMDS, which was never capped, does not move.</td>
+            </tr>
+            <tr>
+              <td data-label="Block"><strong>Vocabulary size</strong></td>
+              <td data-label="Question">Does the tokenizer ranking survive a larger vocabulary?</td>
+              <td data-label="What was varied">BPE and unigram at 4,096, 8,192, 16,384 and 32,000 pieces; uncapped Morfessor; a development-only model-size search.</td>
+              <td data-label="What it decided">No. Unigram costs less at every size tested, and Morfessor costs least of all; the best size moves with the model.</td>
+            </tr>
+            <tr>
+              <td data-label="Block"><strong>Prefix-only feature</strong></td>
+              <td data-label="Question">Does a position feature help when it may read only the text before the piece?</td>
+              <td data-label="What was varied">The same feature rebuilt from the prefix, with an unaligned control and a matched capacity control; twenty seeds.</td>
+              <td data-label="What it decided">No. The class feature is worse than BPE and the character channel is inside the 0.04 floor.</td>
+            </tr>
+            <tr>
+              <td data-label="Block"><strong>Count prior in the loss</strong></td>
+              <td data-label="Question">Does the count model help inside training?</td>
+              <td data-label="What was varied">A Kneser-Ney mixture over the same pieces, trained with the model; twenty seeds and ten confirmation seeds.</td>
+              <td data-label="What it decided">No. It costs 0.0369 bits per character more than BPE, and the confirmation seeds repeat it.</td>
+            </tr>
+            <tr>
+              <td data-label="Block"><strong>Latent-slot character model</strong></td>
+              <td data-label="Question">Can a character model find slots without labels?</td>
+              <td data-label="What was varied">Seven ordered states against one state, a shuffled state order and a plain character model; twenty seeds.</td>
+              <td data-label="What it decided">Partly. It beats the plain character model by 0.0463 bits per character, but its boundaries reach only 0.1259 F1.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="figkeynote table-note">Each block has its own minimum effect and its own correction, listed under <a href="#validation">how a result is counted</a>. Absolute values are not compared across blocks, because the budgets differ.</p>
+    </section>
+
     <section id="validation">
       <h2>How a result is counted</h2>
 
       <p>A difference is reported only if it clears five gates at once. Each exists because a cheaper rule would have produced a false positive somewhere in this programme.</p>
 
       <ul>
-        <li><strong>Ten seeds.</strong> The same seed list for every system, so two systems are compared run for run.</li>
+        <li><strong>Ten seeds, or twenty.</strong> The same seed list for every system, so two systems are compared run for run. The main and vocabulary blocks use ten seeds; the prefix-only, count-prior and latent-slot blocks use twenty.</li>
         <li><strong>A paired test.</strong> Compared seed by seed, which removes the effect of easy and hard seeds.</li>
-        <li><strong>A minimum effect, fixed first.</strong> 0.02 bits for the main comparison, 0.03 F1 on the key, 0.09 bits for the follow-up. Anything smaller is too small to count, even when it is detectable.</li>
-        <li><strong>A correction for many comparisons.</strong> 16 comparisons at once in the main block, 10 in the follow-up.</li>
+        <li><strong>A minimum effect, fixed first.</strong> 0.02 bits for the main comparison, 0.03 F1 on the key, 0.04 bits for the vocabulary, prefix-only and latent-slot blocks, and 0.09 bits for the count prior. Anything smaller is too small to count, even when it is detectable.</li>
+        <li><strong>A correction for many comparisons.</strong> 16 comparisons at once in the main block, 10 for the count prior, 5 for the prefix-only block, 4 for the vocabulary sizes, 3 for the channel and 1 for the latent-slot model.</li>
         <li><strong>An interval that excludes zero.</strong> Resampled by word on the key and by document on the text.</li>
+        <li><strong>Fresh seeds for a pass.</strong> A comparison that clears the rule is repeated on seeds that took no part in it, and a gain that does not repeat is reported as not repeated.</li>
       </ul>
 
       <figure class="figure is-plain" data-fig="F6"><div class="fig-body"></div></figure>

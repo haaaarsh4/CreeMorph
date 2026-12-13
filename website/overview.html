@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Overview &middot; Cree Morphology Without A Key</title>
-<meta name="description" content="What the project is about: whether a language model can learn reusable Plains Cree morphology from raw text alone, and whether that helps it with words it has never seen.">
-<link rel="stylesheet" href="assets/css/site.css?v=20261219h">
+<meta name="description" content="What the project is about: whether a language model can learn reusable Plains Cree morphology from raw text alone, and whether that helps it with words it has never seen. At a small vocabulary the frequency tokenizer wins; at a larger one unigram and Morfessor cost less.">
+<link rel="stylesheet" href="assets/css/site.css?v=20261213i">
 </head>
 <body class="is-paper">
 <a class="skip" href="#main">Skip to content</a>
@@ -16,6 +16,7 @@
     <nav class="nav-links" aria-label="Primary">
       <a href="overview" aria-current="page">Overview</a>
       <a href="data">Data</a>
+      <a href="ontology">Ontology</a>
       <a href="experiments">Experiments</a>
       <a href="results">Results</a>
       <a href="demos">Demos</a>
@@ -40,12 +41,15 @@
       <li><a href="data">Data</a></li>
       <li><a href="results">Results</a></li>
       <li><a href="demos">Demos</a></li>
+      <li><a href="ontology">Ontology</a></li>
     </ul>
   </header>
 
   <article class="paper-body">
 
     <p class="paper-abstract">This project asks whether a language model can learn reusable morphological structure from limited Plains Cree text without requiring manually annotated morphology, and whether learning that structure improves its ability to generalise to word forms it has never seen. It is a study of what a small model can find in raw text by itself, in a language where a clause can arrive as a single word, and it was built so that a null result would be visible rather than argued away.</p>
+
+    <p>The answer is not one number. At a budget of 1,024 pieces, the frequency tokenizer is cheaper than every morphology-aware alternative, and the best learned system agrees with about a third of the printed key. Remove the budget and the same systems find more than half of it. Raise the vocabulary to 16,384 pieces or more and unigram costs less than BPE, while an uncapped Morfessor costs least of all. A position feature that may read only the text before the piece gives no measurable gain, and a character model with latent slots beats a plain character model without finding the key's boundaries. Each of those is reported on the <a href="results">results page</a> with its own interval, minimum effect and seed count.</p>
 
     <section id="question">
       <h2>The question</h2>

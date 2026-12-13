@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
-"""Build the website's demo data from the research artefacts.
-
-Every number and every word in the site comes from a file in this repository.
-Run from the project root:
-
-    python3 website/build_data.py
-
-Outputs (all under website/assets/data/):
-    demos.json     words, morph inventory, verified splits, compose matrix
-    figures.json   the chart values used on the results page
-"""
+"""Build website/assets/data/*.json from the research artefacts."""
 
 import collections
 import csv
@@ -80,7 +70,7 @@ def build_benchmark():
             row = json.loads(line)
             rows.append({
                 "w": row["word"],
-                "s": row["segmented"],
+                "s": re.sub(r"\|{2,}", "|", row["segmented"]).strip("|"),
                 "m": row["morphs"],
                 "p": row["pos"],
                 "a": row["analysis"],
@@ -286,7 +276,7 @@ def build_study():
         "bpc_verdict": "not run",
     })
 
-    # One real key word, split by the key and decoded by the stored vocabularies.
+    # One real key word, split and decoded by the stored vocabularies.
     import sys
     sys.path.insert(0, ROOT)
     from cree_morphology.experiments.e28.e28_tok import load_payload, segment  # noqa: E402
@@ -515,8 +505,7 @@ def build_figures():
             "induced1024": 0.428,
             "oracle": 1.000,
         },
-        # E31's key harness: the analyser and the nine frozen arms on one fold set,
-        # all 463 Plains Cree words. Values come straight from e31_key_eval.json.
+        # E31's key harness on one fold set; values from e31_key_eval.json.
         "keyf1": {
             "words": key_eval["plains_words"],
             "rows": [
@@ -555,8 +544,7 @@ def build_figures():
                 ]
             ],
         },
-        # E28 and E31 rows are transcribed from docs/E28_FINAL_REPORT.md and
-        # docs/E31_EXPLORATION_REPORT.md; the summaries nest them by stream.
+        # Transcribed from docs/E28_FINAL_REPORT.md and docs/E31_EXPLORATION_REPORT.md.
         "e28": {
             "arms": [
                 {"arm": "bpe", "bpc": 2.3925, "unseen": 2.7796, "f1": 0.253},
