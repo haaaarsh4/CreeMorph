@@ -1,13 +1,4 @@
-"""Web dictionary check for the audit's uncertain forms.
-
-Queries the Online Cree Dictionary (creedictionary.com) for every row flagged
-unsupported / unverified / not_cree / starred, and for every Plains form that
-itwêwina returned no result for.  This dictionary is not the GiellaLT
-transducer, so a hit is independent lexical evidence that the string is a known
-Cree form; it says nothing about where the morpheme boundary falls.
-
-    python cree_morphology/checks/check_web_uncertain.py
-"""
+"""Web dictionary check for the audit's uncertain forms."""
 from __future__ import annotations
 
 import csv

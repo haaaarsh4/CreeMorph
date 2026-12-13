@@ -1,17 +1,4 @@
-"""Aggregate E13-E15 into one evidence file under the pre-registered rule.
-
-An arm succeeds only if all three conditions hold:
-
-  1. mean BPC of the in-context unseen form is lower than its matched baseline;
-  2. the seed-paired |t| is at least 4;
-  3. held-out text BPC degrades by at most 0.05 bits/char overall and 0.10 on
-     unseen tokens.
-
-With three seeds, |t| = 4 is the smallest defensible bar and corresponds to a
-minimum detectable effect of about 4*sd/sqrt(3). A null result stays a null.
-
-    python cree_morphology/analysis/next_steps_summary.py
-"""
+"""Aggregate E13-E15 into one evidence file under the pre-registered rule."""
 from __future__ import annotations
 
 import json
@@ -133,10 +120,8 @@ def main() -> int:
                     "frequency-ranked 600-piece vocabulary, so no model was trained"),
     }
 
-    # E16-E19: everything that never saw an FST analysis.  The models here are
-    # trained on vocabularies induced from raw text, so a win would mean the
-    # dictionary is not needed; a null means induction matched the dictionary's
-    # alignment but not its downstream benefit.
+    # E16-E19: models trained on vocabularies induced from raw text, so a win
+    # would mean the dictionary is not needed.
     out["unsupervised"] = {}
     seg_path = RESULTS / "unsupervised_segmentation.json"
     if seg_path.exists():
@@ -197,13 +182,8 @@ def main() -> int:
             "vs_standard1024_4k": rep, "verdict": verdict(rep),
             "vs_induced1024": paired("induced1024_4k", "induced1024")}
 
-    # E20, the mechanism test.  The FST vocabulary outperformed standard BPE by
-    # 0.34 bits/char at 2,000 steps.  Two explanations fit: its pieces are
-    # morphological, or its pieces are finer (fertility 7.04 vs 6.26).  Two controls
-    # hold the 1,066-token vocabulary and the parameter count fixed and move fertility
-    # to 7.04 on its own: `standard1024_fine` disables ranked BPE merges, and
-    # `induced_fert` is a dictionary-free vocabulary at the same fertility.  If either
-    # reproduces the FST arm's gain, morphology was never the mechanism.
+    # E20 mechanism test: two controls hold vocabulary and parameters fixed and
+    # move fertility alone; a gain either way means morphology was not the cause.
     if (RESULTS / "granularity_calibration.json").exists():
         cal = load(RESULTS / "granularity_calibration.json")
         out["granularity"] = {"target_fertility": cal["target_fst_morphvocab_fertility"],

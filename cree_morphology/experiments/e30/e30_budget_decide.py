@@ -1,18 +1,3 @@
-"""Apply the preregistered budget rule to the dev-only check and fill the prereg.
-
-    python cree_morphology/experiments/e30/e30_budget_decide.py            # report only
-    python cree_morphology/experiments/e30/e30_budget_decide.py --write    # fill PREREGISTRATION_E30.md
-
-Rule (frozen in the prereg before any E30 result):
-
-    Choose the smallest E in {1, 2, 4} such that both arms' dev bits/char change
-    by less than 0.01 nats/char between E and the next doubling (seed means over
-    seeds 0-2, dev carve-out only).  If neither 2 nor 4 satisfies it, use 4.
-
-It also reports the exploratory dev analogue of the E29 C1 gap,
-``e29_r5 - bpe`` at each epoch count, which is the question the user asked:
-does the gap shrink with more training?
-"""
 from __future__ import annotations
 
 import argparse

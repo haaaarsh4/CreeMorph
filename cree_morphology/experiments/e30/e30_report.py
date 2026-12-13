@@ -1,12 +1,3 @@
-"""E30: build the exploration report from run JSONs.  No number is typed by hand.
-
-    python cree_morphology/experiments/e30/e30_report.py
-
-Reads ``results/e30_run/*.json`` and writes
-``docs/E30_EXPLORATION_REPORT.md``, ``results/e30_exploration_summary.json`` and
-three CSVs under ``results/e30_export/``.  Missing runs are reported as
-PENDING, never silently dropped, so the report is honest at any point in the grid.
-"""
 from __future__ import annotations
 
 import argparse
@@ -133,7 +124,6 @@ def boot_items(runs, arm, base, stream, field, seeds=EXPLORE,
 
 # Boundary-F1 statistics: the segmentations are deterministic, so a paired
 # t-test over seeds is degenerate (identical values in every seed).  The
-# registered alternative is an item-level bootstrap over the key's words.
 def _boundaries(pieces: list[str]) -> set[int]:
     out, pos = set(), 0
     for p in pieces[:-1]:
@@ -272,7 +262,6 @@ def holm_block(results: list[dict]) -> list[dict]:
         r["holm_p"] = adj.get(r["id"])
         # Any result that cleared seed level (including one awaiting fresh seeds)
         # is voided if it does not survive Holm; the confirmation block is
-        # corrected separately, exactly as in E29.
         if r["status"] in ("passes_seed_level", "PENDING_CONFIRMATION",
                            "confirms", "failed_confirmation") \
                 and r.get("holm_p") is not None and r["holm_p"] >= 0.05:
@@ -283,12 +272,7 @@ def holm_block(results: list[dict]) -> list[dict]:
 
 # Duplicate audit
 def duplicate_audit() -> dict:
-    """Exact duplicates plus 5-gram near-duplicates (Jaccard >= 0.8).
-
-    Candidate pairs share their first 5-gram; a pair that shares 80 % of its
-    shingles almost always shares its first one, so this is a bounded search
-    rather than a full 66k x 3k comparison.  Stated as such in the report.
-    """
+    """Exact duplicates plus 5-gram near-duplicates (Jaccard >= 0.8)."""
     def shingles(text: str) -> tuple[str, ...]:
         w = text.split()
         return tuple(" ".join(w[i:i + 5]) for i in range(max(1, len(w) - 4)))

@@ -1,9 +1,4 @@
-"""Compute the audit report numbers from the audit CSVs and v1/v2.
-
-    python cree_morphology/analysis/audit_stats.py
-
-Outputs results/human_key_audit.json and prints the sections the report needs.
-"""
+"""Compute the audit report numbers from the audit CSVs and v1/v2."""
 from __future__ import annotations
 
 import collections
@@ -199,9 +194,7 @@ def main() -> int:
                         affix_flags.append({"side": side, "variants": [a, b],
                                             "shared_words": sorted(shared)[:5]})
 
-    # Shared stems split inconsistently
-    # If word B is word A plus material, the boundary pattern inside A's span
-    # should be the same in both.  maskisin|a vs maskis|in is the model case.
+    # Shared stems split inconsistently: maskisin|a vs maskis|in is the model case.
     by_word = collections.defaultdict(list)
     for r in v2.values():
         by_word[r["word"]].append(r)
@@ -231,7 +224,6 @@ def main() -> int:
             r["split"].split("|")[0] for r in v2.values()).most_common(12),
     }
 
-    # Cross-dialect / cross-source spelling variants (class i)
     def loose(w: str) -> str:
         # Woods th ~ Plains y, and ê/î are the same long vowel in the two
         # dialects; everything else, including length, is kept.

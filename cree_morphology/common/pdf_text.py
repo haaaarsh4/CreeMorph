@@ -1,11 +1,4 @@
-"""Dump a PDF to text with page markers, for source harvesting.
-
-    python cree_morphology/common/pdf_text.py data/human_key/raw/foo.pdf > /tmp/foo.txt
-
-pypdf is used because no poppler (`pdftotext`) is installed on the host. Page
-markers are emitted as `\f=== page N ===` so a harvested row can record the page
-it came from.
-"""
+"""Dump a PDF to text with page markers, for source harvesting."""
 from __future__ import annotations
 
 import sys
@@ -16,7 +9,7 @@ from pypdf import PdfReader
 
 def main() -> int:
     if len(sys.argv) != 2:
-        print(__doc__.strip().splitlines()[-1], file=sys.stderr)
+        print("usage: pdf_text.py <file.pdf>", file=sys.stderr)
         return 2
     reader = PdfReader(sys.argv[1])
     for n, page in enumerate(reader.pages, 1):

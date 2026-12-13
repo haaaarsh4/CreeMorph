@@ -1,34 +1,3 @@
-"""E29: results export and report, computed only from run JSONs on disk.
-
-    python cree_morphology/experiments/e29/e29_report.py [--export-dir results/e29_export]
-
-Reads every ``results/e29_run/*.json`` (and ``results/e29_run_ladder/*.json``)
-and writes:
-
-1. ``e29_master_per_run.csv``   one row per (arm, seed, stream)
-2. ``e29_master_summary.csv``   one row per (arm, endpoint): exploration mean, SD,
-   Δ vs BPE, raw p, Holm p, bootstrap CI, and the fresh-seed confirmation
-3. ``e29_bootstrap.csv``        item-level paired bootstrap rows
-4. ``results/e29_summary.json`` machine-readable everything above
-5. ``docs/E29_FINAL_REPORT.md`` the report, with the registered tests, the
-   deviations section, the data audit and the limitations
-
-Rules enforced here, not just written down:
-
-* the six primary endpoints are one Holm family (m = 6) and are tested on the
-  **exploration seeds 0-9 only**;
-* B1, B2 and C2 pass only if **both** the seed-level test and the item-level
-  bootstrap pass (prereg §5);
-* a success additionally requires the **fresh seeds 10-19** to reproduce it in
-  the same direction with the same floor; without them the cell stays
-  ``PENDING_CONFIRMATION``, and a failure there is ``failed_confirmation``;
-* floors are read from ``e29_budget`` (A1/A2 +0.05, BPC 0.02, B2 23 pp);
-* added systems (LSTM/GRU, n-grams, task ladder) are reported in their own
-  blocks as *additions*: they are never inside the m = 6 family and their
-  p-values are labelled uncorrected;
-* a missing cell is ``PENDING``; StateMorph is ``NOT_RUN``; the FST has no LM
-  cell and is ``NA``.
-"""
 from __future__ import annotations
 
 import argparse
@@ -158,7 +127,6 @@ def paired(arm_vals: dict[int, float], bpe_vals: dict[int, float]) -> dict:
         if all(x == 0 for x in (ai - bi for ai, bi in zip(a, b))):
             # Degenerate paired differences (B2 exact match is 0/80 in every
             # arm): t is 0/0, so state p = 1 instead of letting a nan poison
-            # the Holm family.
             out["t"], out["p"] = 0.0, 1.0
         else:
             t, p = stats.ttest_rel(a, b)
@@ -408,7 +376,6 @@ def main() -> int:
         status = combined(row["endpoint"], stage, cs)
         # Only e29_r5 is in the registered Holm family.  Other arms still get the
         # same seed-level rule and the fresh block, but calling their result a
-        # "primary pass" would overstate what was registered.
         if row["arm"] in ADDED and status == "PENDING_CONFIRMATION":
             status = "passes_seed_level_uncorrected"
         elif row["arm"] != "e29_r5" and status == "passes_primary_and_confirmation":

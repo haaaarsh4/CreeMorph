@@ -1,12 +1,4 @@
-"""Verify the released artefacts against results/manifest.json.
-
-Reports: mismatched hashes, listed files that are missing, and text artefacts on
-disk that are not in the manifest (new files are allowed only when explicitly
-reported, so a release cannot silently drift).
-
-    python cree_morphology/checks/check_manifest.py
-    python cree_morphology/checks/check_manifest.py --strict   # non-zero exit on unlisted files
-"""
+"""Verify the released artefacts against results/manifest.json."""
 from __future__ import annotations
 
 import argparse

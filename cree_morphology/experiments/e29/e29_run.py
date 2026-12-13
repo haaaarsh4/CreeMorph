@@ -1,40 +1,3 @@
-"""E29: train one arm for one seed on one stream and score the endpoints.
-
-    python cree_morphology/experiments/e29/e29_run.py --arm bpe --seed 0 --stream full
-    python cree_morphology/experiments/e29/e29_run.py --arm e29_r5 --seed 3 --stream recomb
-
-One run = one (arm, seed, stream) JSON under ``results/e29_run/``.  An existing
-file is replaced only with ``--force``.
-
-Streams
--------
-``full``      all 66,361 training sentences.  Used **only** by the 3-seed BPE
-              reproduction check, which must land within ±0.02 bits/char of
-              E28's 2.3925 and therefore has to see exactly E28's corpus.
-``grid``      ``full`` minus the 2,000-sentence dev carve-out
-              (``random.Random(29)``) - 64,361 sentences.  Every primary grid
-              arm trains here; the dev slice is for tuning only.
-``recomb``    every sentence containing a held-out `recomb` word removed
-              (66,206 sentences).
-``stemhold``  the same for the 77 held-out-stem words (66,101 sentences).
-``low100k`` / ``low300k`` / ``low1m``  first N characters of ``grid``.
-
-Objective (registered in prereg §8)
------------------------------------
-chunk arms: ``char_loss + end_loss + β·rate_loss + λ·code_loss`` with β = 1 and
-the <end> term at weight 1.0 (it trains the decoder to stop; it is excluded from
-bits/char).  BPE/Morfessor/char arms: plain next-unit cross-entropy.
-
-Endpoints (prereg §5)
----------------------
-C1  bits/char on ``data/lm_test.jsonl``;  C2  bits/char on the 77 `stemhold`
-words;  B1  bits/char on the 80 `recomb` words;  B2  exact-match completion;
-A1  same-ending cosine gap;  A2  ending-offset cosine.  Secondary: boundary
-P/R/F1 on the key, chunks/word, chars per unit.
-
-The human key is read **only** in scoring (ending groups, boundary gold, split
-membership); no model input is derived from it.  No FST is loaded in this file.
-"""
 from __future__ import annotations
 
 import argparse
@@ -389,14 +352,7 @@ def bpc_word(model, tok, word, device) -> float | None:
 
 @torch.no_grad()
 def next_char_probs(model, tok, seq: list[str], device) -> torch.Tensor:
-    """Distribution over the next character, marginalised from the arm's units.
-
-    BPE/Morfessor predict pieces, so each piece's mass is credited to its first
-    character and the model is re-run after every appended character - ordinary
-    character-level greedy decoding with a subword model.  Chunk arms read the
-    decoder slot that follows the last chunk's final character (the <end> slot),
-    with <end> itself masked out by the caller.
-    """
+    """Distribution over the next character, marginalised from the arm's units."""
     if tok is not None:
         ids, _c = tok.encode_word("".join(seq))
         logp = F.log_softmax(
@@ -521,14 +477,13 @@ def boundary_f1(seg: dict[str, list[str]], gold: dict[str, str], words) -> dict:
 
 # Added system, reported as a deviation: four tasks of increasing context,
 # scored as bits per target character. All arms see the same sampled items,
-# and these numbers never enter the registered Holm family.
 LADDER_SEED, LADDER_WORDS, LADDER_WORD_ITEMS = 29, 400, 300
 LADDER_SENT, LADDER_PARA = 200, 200
 LADDER_CTX_CHARS, LADDER_TGT_CHARS, LADDER_TOTAL_CAP = 320, 240, 560
 
 
 def read_records(path: Path) -> list[dict]:
-    """Sentences with their doc id, so "paragraph" means one document run."""
+    """Sentences with their doc id, so 'paragraph' means one document run."""
     out = []
     with path.open(encoding="utf-8") as fh:
         for line in fh:
@@ -620,12 +575,7 @@ def row_nll(model, arm: str, tok, words, device) -> tuple[float, int]:
 
 @torch.no_grad()
 def cond_nll(model, arm, tok, ctx, tgt, device) -> tuple[float, int]:
-    """NLL of `tgt` given `ctx`, by subtracting the prefix's own NLL.
-
-    Valid because every arm is causal and (for chunk arms) the cuts are causal:
-    appending text cannot change the likelihood of what came before it.  The
-    identity is asserted in `tests/test_e29_extra.py`.
-    """
+    """NLL of `tgt` given `ctx`, by subtracting the prefix's own NLL."""
     full, ch_full = row_nll(model, arm, tok, list(ctx) + list(tgt), device)
     pre, ch_pre = row_nll(model, arm, tok, list(ctx), device)
     return full - pre, ch_full - ch_pre
@@ -750,7 +700,6 @@ def main() -> int:
     t0 = time.time()
     # The MDL code term is a *training* objective; scoring does not need it and
     # recomputing it on every evaluation forward dominates the cost (thousands
-    # of completion steps).  Turning it off cannot change a likelihood.
     if args.arm.startswith("e29_"):
         model.mdl = False
     test = read_words(DATA / "lm_test.jsonl")
@@ -769,8 +718,7 @@ def main() -> int:
     hold_words = sorted({p["word"] for p in S.build_stemhold(pairs)["test"]})
 
     def item_bpc(words):
-        """Per-word bits/char.  Stored per item: the registered bootstrap for
-        B1/B2/C2 resamples these items, so a mean alone would be unusable."""
+        """Per-word bits/char.  Stored per item: the registered bootstrap for"""
         out = {w: bpc_word(model, tok, w, device) for w in words}
         vals = [v for v in out.values() if v is not None]
         return (round(statistics.mean(vals), 4) if vals else None), out
@@ -800,7 +748,6 @@ def main() -> int:
     elif args.arm != "char":
         # `segment_words` builds its own CPU tensors, so segment with a CPU copy
         # rather than moving that helper's inputs (it is covered by its own
-        # tests and is not changed here).
         segs = M.segment_words(copy.deepcopy(model).to("cpu"), list(gold), tau=0.5)
         seg = {w: [p.lstrip("▁") for p in ps if p.lstrip("▁")]
                for w, ps in zip(gold, segs)}

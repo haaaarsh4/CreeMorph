@@ -1,20 +1,4 @@
-"""Combine every model-level measurement into one table and one artifact.
-
-Inputs
-  results/eval_{arm}_s{seed}.json   held-out running text (E9 metric)
-  results/bench_{arm}_s{seed}.json  in-context unseen forms (B3 metric)
-
-Output
-  results/model_evidence.json       arm means, seed spreads, paired differences
-
-The two probes answer different questions and can disagree; both are reported.
-`bpc_unseen` scores tokens inside word forms absent from training *within
-running text*, where only 373 such tokens are FST-analysable. `bench_target`
-scores 1,578 verified unseen forms in POS-matched held-out contexts. The second
-is the better-powered instrument, the first is the more natural task.
-
-    python cree_morphology/analysis/summarise_models.py
-"""
+"""Combine every model-level measurement into one table and one artifact."""
 from __future__ import annotations
 
 import collections
@@ -45,13 +29,7 @@ def t_stat(ds):
 
 
 def correct_paired_block(evals: dict[str, dict[int, dict]]) -> None:
-    """Recompute the paired block of the E9 summary with the sample sd.
-
-    The earlier file reported sd 0.0521 and t 2.26 for barrier-minus-standard
-    unseen BPC. The three differences (0.0912, -0.0037, 0.0738) have a sample sd
-    of 0.0505, so t = 1.84. The direction is unchanged; the strength was
-    overstated. Fixed here so the archive has one set of numbers.
-    """
+    """Recompute the paired block of the E9 summary with the sample sd."""
     path = RESULTS / "model_experiment_summary.json"
     if not path.exists():
         return

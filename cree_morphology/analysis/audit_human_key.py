@@ -1,30 +1,4 @@
-"""Audit `data/human_key/cree_splits.csv` against its printed sources.
-
-This script does not rebuild the key and does not touch any other artefact.
-It reads the key, numbers every row, and checks each row against the source
-document that the row cites.
-
-Evidence used
--------------
-1. mechanical: the pieces must join to the word; SRO alphabet; macron fold.
-2. citation: the cited page must print the word.
-3. split: the boundary must be printed, either as a hyphen inside the form,
-   as an affix listed beside it, or as the underscore slot of a chart whose
-   worked example fills the same page or the facing chart page.
-4. blind re-transcription: a separate pass re-reads each source without the
-   key (Okimāsis chart templates, Dacanay interlinear pairs, hyphenated
-   papers, Oxford PDF text, Meet Cree page images).
-
-Outputs
--------
-data/human_key/audit/roster.csv
-data/human_key/audit/row_audit.csv
-data/human_key/audit/citation_checks.csv
-data/human_key/audit/split_evidence.csv
-data/human_key/audit/blind_compare.csv
-data/human_key/audit/consistency.csv
-results/human_key_audit_raw.json
-"""
+"""Audit `data/human_key/cree_splits.csv` against its printed sources."""
 from __future__ import annotations
 
 import collections
@@ -99,11 +73,9 @@ def parse_pages(cite: str) -> list[int]:
     return [int(x) for x in re.findall(r"p\.(\d+)", cite)]
 
 
-# Okimāsis chart templates
 
-# A chart header names a verb class next to a mode word; a prose line such as
-# "vta may be found in Appendix A" also starts with the class and must not
-# clear the current chart's templates.
+# A chart header names a verb class next to a mode word; prose like "vta may be
+# found in Appendix A" must not clear the templates.
 _CLASS = r"(vai|vii(?:-\d)?|vti(?:-\d)?|vta(?:-\d)?)"
 _CONT = r"(?:Independent|Conjunct|Imperative|Future|Past|Conditional|Mode|Regular|chart|Chart|$)"
 OKI_HEAD = re.compile(rf"^\s*{_CLASS}\b\s*(?:[-–—]\s*)?{_CONT}", re.I)
@@ -141,12 +113,7 @@ def oki_pairs(doc: Doc) -> list[tuple[str, str, int, str]]:
 
 def pair_split(word: str, split: str, pairs,
                near: int = 0) -> tuple[int, str] | None:
-    """Return (chart_page, raw_cell) if the split is exactly a printed slot.
-
-    `near` restricts the chart to the cited paradigm's page run (the chart
-    and its worked example usually span two to four pages): a slot from an
-    unrelated verb's chart does not license a split in this word.
-    """
+    """Return (chart_page, raw_cell) if the split is exactly a printed slot."""
     parts = split.split("|")
     for pre, suf, page, raw in pairs:
         if near and abs(page - near) > 4:
@@ -164,7 +131,6 @@ def pair_split(word: str, split: str, pairs,
     return None
 
 
-# split evidence on a page
 
 def _affix_tokens(txt: str) -> set[str]:
     out = set()
@@ -229,7 +195,6 @@ def template_evidence(row: dict, page_txt: str) -> str:
     return m.group(0) if m else ""
 
 
-# blind extraction
 
 GLOSS = re.compile(r"[‘']([^’']{2,200})[’']")
 
@@ -456,7 +421,6 @@ def main() -> int:
         doc_srcs = [s for s in srcs if s in DOC_SOURCES]
         word = r["orig_form"] or r["word"]
 
-        # Citation
         on_page, found_page, checked = "no", 0, ""
         for s in doc_srcs:
             d = docs[s]
@@ -489,7 +453,6 @@ def main() -> int:
                           "first_page_with_form": found_page,
                           "source_checked": checked})
 
-        # Split evidence
         kind, evidence, ev_page = "none", "", 0
         if checked in docs and found_page:
             txt = docs[checked].by.get(found_page, "")
@@ -580,7 +543,6 @@ def main() -> int:
                            "detail": f"{hit}/{len(words)} content words on p.{pg}"})
     dump("gloss_checks.csv", gloss_rows)
 
-    # Blind comparison
     dacanay_blind = (blind_dacanay(docs["DACANAY2024"])
                      + blind_hyphen_doc(docs["DACANAY2024"], min_part=2))
     blind: dict[str, list[dict]] = {
@@ -622,7 +584,6 @@ def main() -> int:
                          "blind_pages": ";".join(str(h["page"]) for h in hits)})
     dump("blind_compare.csv", cmp_rows)
 
-    # Cross-source consistency
     by_word = collections.defaultdict(list)
     for r in rows:
         by_word[(r["word"], r["dialect"])].append(r)

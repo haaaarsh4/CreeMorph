@@ -1,10 +1,3 @@
-"""Shared tokenizers for E28.  No FST, dictionary or human key is used here.
-
-A payload is a JSON dict with `kind` and `pieces` plus the kind-specific fields:
-`logp` (unigram-family), `prefix`/`stem`/`suffix` (position), or
-`stems`/`suffixes` (paradigm).  Every payload has exactly 1024 non-special
-pieces, including the observed alphabet.
-"""
 from __future__ import annotations
 
 import collections

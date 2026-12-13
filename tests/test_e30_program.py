@@ -1,4 +1,3 @@
-"""Tests for the E30 exploration driver and the mechanical budget rule."""
 from __future__ import annotations
 
 import json

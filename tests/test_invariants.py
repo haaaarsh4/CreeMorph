@@ -1,13 +1,3 @@
-"""Invariant tests for the research artefacts.
-
-These are cheap structural checks, not model evaluations.  They exist because the
-headline numbers depend on properties that are easy to break silently: a boundary
-offset that is off by one, a released segmentation whose morphs do not join back
-to the word, a scored span that double-counts long tokens, or a parameter-matched
-arm that is not actually parameter-matched.
-
-    python -m unittest discover -s tests -v
-"""
 from __future__ import annotations
 
 import gzip
@@ -56,10 +46,15 @@ class TestFstGold(unittest.TestCase):
             self.assertEqual(r["n_morph_boundaries"], len(r["morphs"]) - 1)
             self.assertNotIn("Err/", r["analysis"])
 
+    def test_segmented_has_no_outer_separator(self):
+        # F18 left 50 rows with a trailing '|' beyond the first 300 rows.
+        for r in self.rows:
+            self.assertEqual(r["segmented"], "|".join(r["morphs"]), r["word"])
+            self.assertFalse(r["segmented"].startswith("|"), r["word"])
+            self.assertFalse(r["segmented"].endswith("|"), r["word"])
+
     def test_live_analysis_matches_released_gold(self):
-        # A word can have several analyses that generate the same surface
-        # (9.5% of the benchmark does), so the invariant is the segmentation and
-        # the reconstructed word, not the identity of the first analysis string.
+        # A word can have several analyses: check the segmentation and the rebuilt word.
         for r in self.rows[:60]:
             got = self.fst.analyse(r["word"])
             self.assertIsNotNone(got, r["word"])
@@ -146,7 +141,6 @@ class TestParameterMatching(unittest.TestCase):
 
 
 class TestInducedStructure(unittest.TestCase):
-    """E16-E19: the dictionary-free arms must not contain gold-derived material."""
 
     def test_induced_vocabularies_are_corpus_strings(self):
         import cree_morphology.language_model.cree_lm_experiment as LM
@@ -203,13 +197,6 @@ class TestInducedStructure(unittest.TestCase):
 
 
 class TestGranularityControl(unittest.TestCase):
-    """E20: the control only means something if it is what it claims to be.
-
-    A rank-cut arm is a granularity manipulation *because* its vocabulary and
-    parameter count are identical to the arm it controls for. If a stale or
-    regenerated merge list ever broke that, the comparison would silently become
-    "a smaller vocabulary is worse", so each link is asserted here.
-    """
 
     def test_rank_cut_is_exactly_the_first_k_merges(self):
         from cree_morphology.language_model.cree_lm_experiment import ALPHABET, rank_cut_active
@@ -323,9 +310,6 @@ class TestGranularityControl(unittest.TestCase):
 
 
 class TestReuseRepair(unittest.TestCase):
-    """E22: the repair arms must be parameter-identical, and the negative verdict
-    must stay recorded. These tests exist so the record cannot quietly be upgraded
-    to a pass after the fact."""
 
     ARMS = ("morphhybrid1024", "morphhybrid1024_4k",
             "morphallo1024", "morphallo1024_4k")
@@ -371,10 +355,7 @@ class TestReuseRepair(unittest.TestCase):
                           - d["weighted_total"])
                 self.assertLess(gap, 2e-4, (label, name))
         hybrid4 = blob["steps"]["4000"]["deltas"]["morphhybrid"]
-        # The documented claim is exact: the aggregate passes the study's |t| >= 4
-        # bar at ten seeds, and the compositional bucket does NOT: it is smaller
-        # than the familiar-item gain. Both halves are asserted so neither can be
-        # quietly dropped.
+        # The aggregate passes |t| >= 4 at ten seeds; the compositional bucket does not.
         self.assertEqual(hybrid4["n"], 10)
         self.assertLess(hybrid4["total_t"], -4.0)
         self.assertGreater(hybrid4["by_bucket"]["suffix_only"]["mean_delta"],
@@ -393,14 +374,6 @@ class TestReuseRepair(unittest.TestCase):
 
 
 class TestPowerExtension(unittest.TestCase):
-    """E20b: every comparison must report its own n, and the new pass must hold.
-
-    The ten-seed extension changed one published conclusion (a dictionary-free arm
-    now passes at 4,000 steps) and strengthened another (the controls are
-    significantly worse).  Both directions are locked here, together with the
-    honesty constraint that the FST rows were *not* extended and must not be
-    presented as ten-seed results.
-    """
 
     @classmethod
     def setUpClass(cls):
@@ -444,7 +417,6 @@ class TestPowerExtension(unittest.TestCase):
 
 
 class TestRelaxedGold(unittest.TestCase):
-    """E23: the relaxed pass must reproduce the strict figures, not replace them."""
 
     @classmethod
     def setUpClass(cls):
@@ -480,12 +452,6 @@ class TestRelaxedGold(unittest.TestCase):
 
 
 class TestBucketNull(unittest.TestCase):
-    """E24: the decomposition's shares must beat chance, and the nuance must hold.
-
-    The null supports the headline *and* limits it: every control concentrates on the
-    familiar-item bucket, so only the composition-bucket result at 4,000 steps is
-    specific to morphology.  Both halves are asserted so neither can be dropped.
-    """
 
     @classmethod
     def setUpClass(cls):
@@ -534,7 +500,6 @@ from pathlib import Path as _Path
 
 
 class TestExternalKey(unittest.TestCase):
-    """E25: the external dataset cannot replace the FST as a boundary key."""
 
     @classmethod
     def setUpClass(cls):
@@ -564,7 +529,6 @@ class TestExternalKey(unittest.TestCase):
 
 
 class TestHumanKey(unittest.TestCase):
-    """E26: the human key is well formed and contains no FST-derived split."""
 
     @classmethod
     def setUpClass(cls):

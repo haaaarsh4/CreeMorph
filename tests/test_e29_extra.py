@@ -1,9 +1,3 @@
-"""E29 added systems: tests written before any of them was run.
-
-Covered: the matched-budget solver, causal invariance of the RNN arms, the
-n-gram's normalisation and backoff, the ladder's conditional-NLL identity, and
-the determinism of the ladder item sampling.  None of these reads the human key.
-"""
 from __future__ import annotations
 
 import math
@@ -104,7 +98,6 @@ class TestLadder(unittest.TestCase):
             self.assertTrue(ctx and tgt)
 
     def test_conditional_nll_is_the_difference_of_prefix_and_full(self):
-        """The ladder's whole validity rests on this identity."""
         torch.manual_seed(0)
         model = R.M.build_arm("e29_r5", 0).eval()
         ctx = ["niwâpamâw", "ana"]
@@ -117,7 +110,6 @@ class TestLadder(unittest.TestCase):
         self.assertGreater(nchars, 0)
 
     def test_morpheme_completion_runs_end_to_end(self):
-        """Guards the whole ladder path: prefixes, teacher-forced BPC, greedy."""
         torch.manual_seed(0)
         model = R.M.BpeLM(vocab=1028).eval()
         tok = R.PieceTok("bpe")

@@ -1,28 +1,4 @@
 #!/usr/bin/env python
-"""E29 held-out splits, built from the human key and nothing else.
-
-Two splits answer Question B, and both are constructed only from the human
-sheet's printed splits.  No FST, dictionary, segmentation model or trained
-tokenizer is consulted, so neither split can smuggle in the thing the study
-claims to avoid.
-
-A *component* is the stem (every chunk but the last) or the ending (the last
-chunk).  A *combination* is the pair (stem, ending), i.e. one analysed word.
-
-  recomb   held-out combinations whose stem is attested in training with some
-           other ending and whose ending is attested with some other stem, but
-           which never co-occur in training.  Question B's core test set.
-  stemhold stems absent from training entirely, with every one of their endings
-           still attested elsewhere.  The harder control: no stem familiarity.
-
-Both builders are deterministic: they order candidates by (ending, stem) and
-take every `every`-th one, so the split can be re-derived and audited by hand.
-
-    from cree_morphology.experiments.e29.e29_splits import load_key, pair_rows, build_recomb, build_stemhold
-
-`load_key` returns the Plains Cree rows only (469 rows); the other dialects are
-counted in `docs/E29_DATA_AUDIT.md` and never pooled with Plains.
-"""
 from __future__ import annotations
 
 import collections
@@ -38,13 +14,7 @@ KEY = ROOT / "data" / "human_key" / "cree_splits_v1.csv"
 
 
 def load_key(path: Path = KEY, dialect: str | None = "Plains Cree") -> list[dict]:
-    """Rows of the human key, restricted to one dialect by default.
-
-    The key mixes three dialects (Plains 469 rows, Woods 432, Swampy 2).  The
-    E29 design, the dev/test split and every audit number are defined on Plains
-    Cree only, so pooling is never allowed to leak in through a default: the
-    filter is explicit here and every builder takes the filtered rows.
-    """
+    """Rows of the human key, restricted to one dialect by default."""
     with path.open(encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
     if dialect is None:
@@ -53,11 +23,7 @@ def load_key(path: Path = KEY, dialect: str | None = "Plains Cree") -> list[dict
 
 
 def split_parts(split: str) -> tuple[str, str] | None:
-    """Split into stem and ending; the ending is the final chunk.
-
-    Keeping the whole pre-final string as the stem keeps a possessive prefix
-    (ni-, ki-, o-) inside the stem instead of making it a stem of its own.
-    """
+    """Split into stem and ending; the ending is the final chunk."""
     if not split or "|" not in split:
         return None
     chunks = split.split("|")

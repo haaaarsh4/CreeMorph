@@ -1,27 +1,4 @@
-"""E21: the three questions, answered from existing artefacts.
-
-The commissioned question separates into discovery, reuse and benefit. Discovery
-and benefit had direct evidence (E16-E20). Reuse had only an aggregate benchmark
-BPC, which pools items requiring composition with items whose parts were all seen.
-This module adds the missing grain without training anything; it reads
-`results/bench_*.json`, `results/merges_*.json` and the released gold.
-
-Unit identity: boundary F1 says whether the split points are right, not whether
-the pieces are morphemes. For each vocabulary it reports the share of non-character
-pieces that are attested morph surfaces, and the share of morph tokens they cover.
-
-Composition buckets, assigned from gold morphology and training attestation:
-
-    monomorphemic   no boundary
-    both_known      every morph attested in training
-    suffix_only     final morph attested, at least one stem morph unseen
-    stem_only       final morph unseen, some stem morph attested (n=15)
-
-`suffix_only` is the reuse test. Deltas are within bucket, so bucket difficulty
-cannot masquerade as a tokenizer effect.
-
-    python cree_morphology/analysis/three_questions.py
-"""
+"""E21: the three questions, answered from existing artefacts."""
 from __future__ import annotations
 
 import collections
@@ -233,20 +210,7 @@ def bucket_table() -> dict:
 
 
 def bucket_null(reps: int = 5000, seed: int = 101) -> dict:
-    """Is the concentration on `both_known` / `suffix_only` more than chance?
-
-    The headline shares (63% of the 2,000-step gain on all-morphs-known items, 56%
-    of the 4,000-step loss on the composition bucket) are point estimates.  They
-    could arise from *any* set of items of the same size, because per-item deltas are
-    not uniform.  This null asks the right question: draw a random subset of items
-    with the same item count, recompute the same char-weighted contribution
-    estimator, and count how often a random subset carries as much of the aggregate
-    effect as the morphologically defined bucket does.
-
-    The denominator is the arm's own observed weighted total, a property of the arm
-    and not of the bucket partition, so the share stays defined even when a permuted
-    subset has the opposite sign.
-    """
+    """Is the concentration on `both_known` / `suffix_only` more than chance?"""
     import numpy as np
 
     M = set(train_morphs())

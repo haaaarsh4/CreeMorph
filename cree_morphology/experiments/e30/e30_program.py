@@ -1,20 +1,3 @@
-"""E30: run the exploration grid (seeds 0-9) for the frozen preregistration.
-
-    python cree_morphology/experiments/e30/e30_program.py --gpus 0,2 --phase explore
-
-Design frozen in ``docs/PREREGISTRATION_E30.md``:
-
-* primary systems (bpe, e29_r5, samds, samds_no_prop, samds_no_reuse) on all
-  three streams, seeds 0-9;
-* secondary systems (unigram, morfessor) on ``grid`` only, seeds 0-9 (they enter
-  the boundary-agreement and C1 tables, not a primary comparison);
-* confirmation seeds 10-19 are **not** launched here; ``--phase confirm`` exists
-  but refuses unless ``--unlock`` is passed after the exploration summary.
-
-Every job is one ``cree_morphology/experiments/e30/e30_run.py`` call writing
-``results/e30_run/<arm>_s<seed>_<stream>_ep<E>.json``; existing files are
-skipped, so the programme is resumable.  One job per GPU at a time.
-"""
 from __future__ import annotations
 
 import argparse
@@ -64,12 +47,7 @@ def path_of(j: dict) -> Path:
 
 
 def jobs_for(seeds) -> list[dict]:
-    """Stream-major queue: the primary B1 block first, then stems, then grid.
-
-    The set of jobs is exactly the frozen design; only the order differs.  If
-    the grid is interrupted, the block that carries the central claim (held-out
-    combinations) is already complete rather than a seed-interleaved sliver.
-    """
+    """Stream-major queue: the primary B1 block first, then stems, then grid."""
     ep = epochs()
     out = []
     for st in ("recomb", "stemhold", "grid"):
@@ -83,12 +61,7 @@ def jobs_for(seeds) -> list[dict]:
 
 
 def plan(jobs: list[dict], gpus: list[int]) -> list[dict]:
-    """Cost-balanced, block-preserving assignment.
-
-    Blocks are stream groups in queue order; inside a block the longest jobs go
-    first (LPT) and are dealt round-robin, so each GPU receives a similar total
-    cost and no GPU sits idle behind a single long job.
-    """
+    """Cost-balanced, block-preserving assignment."""
     for j in jobs:
         j["cost_s"] = round(j["epochs"] * (64_361 // 16) * SEC_PER_STEP[j["arm"]], 1)
     blocks: list[list[dict]] = []

@@ -1,20 +1,3 @@
-"""E31: the neural block: one unit LM, no truncation, tuned on dev only.
-
-    python cree_morphology/experiments/e31/e31_neural.py --arm bpe --seed 0 --stream grid
-    python cree_morphology/experiments/e31/e31_neural.py --tune --arm bpe
-    python cree_morphology/experiments/e31/e31_neural.py --freeze-check
-
-Model: `e29_model.BpeLM` at the shared 1.9 M-parameter budget, reused unchanged
-(vocab 1,028, ctx 128, dropout 0.0 by default).  The only difference from
-E29/E30 is the *input*: `e31_lib.windows` cuts each unit stream into
-overlapping 128-unit windows with stride 127, so every unit is a target exactly
-once and no character is dropped.  E30 sliced at 128 and lost the tail.
-
-Tuning (§F): 12 configurations on the 2,000-sentence dev carve-out, seed 0, two
-epochs, early stopping patience 2, fixed tie-breaks.  `--tune` writes
-`results/e31_tuning.json`; `--freeze-check` prints its SHA-256 and refuses to
-start a primary run if it is missing.
-"""
 from __future__ import annotations
 
 import argparse
@@ -29,7 +12,6 @@ from pathlib import Path
 
 # One worker is one GPU job. Without a limit each worker builds a 64-thread
 # OpenMP pool; eight of them exhaust the node's thread ulimit and unrelated
-# processes fail to start. Four threads is ample because the maths is on the GPU.
 for _var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
              "NUMEXPR_NUM_THREADS"):
     os.environ.setdefault(_var, "4")
@@ -178,11 +160,7 @@ def sha256(path: Path) -> str:
 
 
 def write_atomic(path: Path, text: str) -> None:
-    """Write `text` to `path` atomically: temp file beside it, fsync, rename.
-
-    A crash, a kill, or a full filesystem leaves either the old file or no file,
-    never a truncated JSON that looks like a finished run.
-    """
+    """Write `text` to `path` atomically: temp file beside it, fsync, rename."""
     tmp = path.with_name(path.name + f".tmp{os.getpid()}")
     with open(tmp, "w", encoding="utf-8") as fh:
         fh.write(text)

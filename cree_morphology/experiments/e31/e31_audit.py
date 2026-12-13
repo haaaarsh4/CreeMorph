@@ -1,27 +1,3 @@
-"""E31: sign audit of the published E29/E30 deltas.
-
-    python cree_morphology/experiments/e31/e31_audit.py            # writes docs/E31_SIGN_AUDIT.md
-    python cree_morphology/experiments/e31/e31_audit.py --check    # exit 1 if any column is mislabelled
-
-Deliverable 1 of E31.  The question is narrow and mechanical: for every Δ column
-published in the E29/E30 record, does the number printed agree with (a) the
-arithmetic recomputed from the run JSONs and (b) the formula or direction the
-document states next to it?
-
-Three facts make this checkable without re-running anything:
-
-* every E29/E30 run JSON stores its endpoint values, and every summary stores
-  the raw delta as ``arm − base`` with the base recorded;
-* ``e29_report.paired`` defines the raw delta as ``mean(arm) − mean(base)``;
-* the rendered tables are plain markdown, parsed here row by row.
-
-Classes, fixed in the E31 preregistration (§B):
-``agree`` / ``header_wrong`` / ``values_inverted`` / ``undocumented``.
-
-Only labels are ever changed.  This script edits no number: its single write to
-a frozen document is the header sentence of the E30 endpoint table, and it
-refuses to touch a document whose numbers it cannot reproduce.
-"""
 from __future__ import annotations
 
 import argparse
@@ -164,7 +140,6 @@ def audit_e29() -> list[dict]:
     summary = json.loads(E29_JSON.read_text(encoding="utf-8"))
     # The published E29 table uses the primary arm's row. The export holds one row
     # per (endpoint, arm), so keying on the endpoint alone would quietly keep the
-    # last arm alphabetically (ngram_words).
     primary = E29_PRIMARY_ARM
     rows = {r["endpoint"]: r for r in
             csv.DictReader(E29_CSV.open(encoding="utf-8"))
@@ -184,7 +159,6 @@ def audit_e29() -> list[dict]:
         direction = rows[ep]["direction"].strip().lower()
         # E29 states its convention under the table: Δ = arm - BPE, and negative is
         # better for bits/char. A raw sign is wrong only when the printed number is the
-        # negated raw value.
         cls = "undocumented"
         note = ""
         if printed is None or raw is None:
@@ -204,7 +178,7 @@ def audit_e29() -> list[dict]:
 
 # narrative mentions: anything that states a direction in prose
 def units_check() -> dict:
-    """Is the published "bits/char" really bits?  Two independent checks."""
+    """Is the published 'bits/char' really bits?  Two independent checks."""
     import math
     src = {}
     sources = {
@@ -221,11 +195,6 @@ def units_check() -> dict:
 
     # Cross-check: the same model, corpus, split and epoch count, computed by
     # two independent code paths.  Nats-vs-nats agrees to ~0.005; if one were
-    # bits the ratio would be ln 2 = 1.4427.
-    # Means over every seed available on both sides; a single seed differs by
-    # initialisation, which is why the comparison uses 10 E30 seeds against the
-    # 3 E31 ladder seeds at the same epoch count.  The discriminator is wide: a
-    # unit mismatch would show up as 1.4427 or 0.6931, not as a 2 % wobble.
     cross = None
     e30 = sorted((RES / "e30_run").glob("bpe_s*_grid_ep4.json"))
     e31 = sorted((RES / "e31_budget").glob("bpe_s*_ep4.json"))

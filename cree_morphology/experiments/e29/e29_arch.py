@@ -1,27 +1,3 @@
-"""E29 extra architectures: matched-budget LSTM/GRU and KN-style n-grams.
-
-Nothing here was part of the frozen rev-5 grid.  These systems were registered as
-`PENDING` (no implementation existed) and are added *after* the frozen runs, so
-every number they produce is reported as an addition and logged in the
-Deviations section, never folded into the m = 6 Holm family.
-
-Two families
-------------
-``RnnLM``  a two-layer LSTM or GRU over **exactly BPE-1024's unit stream**, with
-           the output embedding tied to the input embedding, and ``d_model``
-           solved so the parameter count lands inside the same ±1 % band as the
-           transformer arms.  Input units and targets are therefore identical to
-           the `bpe` arm; only the sequence mixer differs.  That makes any
-           difference an architecture difference, not a tokenizer difference.
-
-``KNLM``   an interpolated absolute-discounting n-gram (the Kneser-Ney family
-           without the continuation-count refinement, which is stated rather
-           than glossed over) of order 5, over either BPE units
-           (``ngram_units``) or whole words (``ngram_words``).  It is
-           deterministic: there is no seed variance, so it is reported as a
-           single fit with an item-level bootstrap and never as a seed-level
-           test.
-"""
 from __future__ import annotations
 
 import math
@@ -45,12 +21,7 @@ ORDER = 5
 
 # LSTM and GRU
 class RnnLM(nn.Module):
-    """Two-layer LSTM or GRU over unit ids, output tied to the input embedding.
-
-    Same interface as ``BpeLM``: ``forward(units) -> {"logits": ..., ...}``, with
-    ``.tok`` as the embedding so the E29 scoring helpers (bits/char, word
-    completion, word representations) work unchanged.
-    """
+    """Two-layer LSTM or GRU over unit ids, output tied to the input embedding."""
 
     def __init__(self, kind: str = "lstm", vocab: int = 1028, d: int = 316,
                  layers: int = RNN_LAYERS, ctx: int = 128):
@@ -85,11 +56,7 @@ class RnnLM(nn.Module):
 
 def solve_rnn_width(kind: str, vocab: int = 1028, target: int = REFERENCE,
                     layers: int = RNN_LAYERS) -> tuple[int, int, float]:
-    """Smallest-width multiple of N_HEAD inside the ±1 % band, nearest target.
-
-    d_model is the only free shape knob once the layer count is fixed, so this is
-    a search over multiples of 4 rather than arithmetic on paper.
-    """
+    """Smallest-width multiple of N_HEAD inside the ±1 % band, nearest target."""
     best = None
     for d in range(64, 513, N_HEAD):
         total = count(RnnLM(kind, vocab, d, layers))
@@ -115,14 +82,7 @@ def build_rnn(kind: str, seed: int | None = None) -> RnnLM:
 
 # KN-style n-gram
 class KNLM:
-    """Interpolated absolute-discounting n-gram over integer symbols.
-
-    ``p(x | h) = max(c(hx) - D, 0) / c(h) + D * n_types(h) / c(h) * p(x | h')``
-    with the recursion bottoming out at the uniform distribution, ``D = 0.75``.
-    ``p(x | h')`` is the lower-order estimate, so an unseen continuation is never
-    zero.  This is the Kneser-Ney *backoff structure* with absolute instead of
-    continuation counts; the label in the report says so.
-    """
+    """Interpolated absolute-discounting n-gram over integer symbols."""
 
     def __init__(self, order: int = ORDER, discount: float = DISCOUNT,
                  vocab: int | None = None):

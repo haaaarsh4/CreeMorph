@@ -1,19 +1,4 @@
-"""E20/E20b: assemble the granularity controls into one table.
-
-The question is whether the FST vocabulary's 2,000-step advantage (E13) is
-morphological or simply the effect of finer segmentation. Three controls keep the
-1,066-token vocabulary and parameter count fixed and vary fertility:
-
-    rank_cut           standard1024 merges with ranks >= 512 disabled
-    merge_dropout      standard1024 merges with per-type merge dropout
-    induced_fertility  dictionary-free vocabulary fitted at the FST arm's fertility
-
-Every number comes from `results/bench_*.json` and `results/eval_*.json`. Seed
-counts differ by arm, so each comparison reports its own n, seeds and minimum
-detectable effect at |t| = 4.
-
-    python cree_morphology/analysis/granularity_summary.py
-"""
+"""E20/E20b: assemble the granularity controls into one table."""
 from __future__ import annotations
 
 import json

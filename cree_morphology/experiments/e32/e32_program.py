@@ -1,14 +1,3 @@
-"""E32: fan out tuning and the exploration grid.  Resumable; skips finished jobs.
-
-    python cree_morphology/experiments/e32/e32_program.py --phase tune  --gpus 0,1,2,3 --per-gpu 4
-    python cree_morphology/experiments/e32/e32_program.py --phase grid  --gpus 0,1,2,3 --per-gpu 4
-    python cree_morphology/experiments/e32/e32_program.py --phase sweep --gpus 0,1,2,3 --per-gpu 4
-
-`grid` runs seeds 0-9 on the `grid` stream only (the prereg's C1′).  Seeds 10-19
-are **never** queued here: confirmation is a separate, explicit step after the
-exploration summary has been shown.  Fixed-config arms are not tuned, and
-`morf_marg_is` shares `morf_samp_bestpath`'s configuration by registration.
-"""
 from __future__ import annotations
 
 import argparse

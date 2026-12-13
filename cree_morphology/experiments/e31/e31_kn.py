@@ -1,22 +1,3 @@
-"""E31: the deterministic LM block: KN-style n-gram over each arm's units.
-
-    python cree_morphology/experiments/e31/e31_kn.py --arm bpe
-    python cree_morphology/experiments/e31/e31_kn.py --all
-
-Block K of the preregistration (§H).  One interpolated absolute-discounting
-n-gram per arm, order chosen on the dev carve-out only, scored on:
-
-* C1'  the document-disjoint test set (primary, E1/E2/E3/E6);
-* the old E30 test set (the bridge row, explicitly not comparable);
-* B1 / C2 the held-out-combination and held-out-stem words (secondary);
-* the five key folds (E15/E16), grouped by stem.
-
-The estimator is `e29_arch.KNLM`, reused unchanged, so E31's counting LM is
-literally E29's.  One fit at the maximum order yields every lower order for
-free: `counts[k]` is stored separately, and a model of order *o* only reads
-`counts[0..o-1]`, so `view()` is the same estimator, not an approximation.
-`tests/test_e31.py` checks a view against an independent fit.
-"""
 from __future__ import annotations
 
 import argparse

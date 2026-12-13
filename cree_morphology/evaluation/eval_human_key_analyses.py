@@ -1,28 +1,4 @@
-"""Re-score the FST against the human key under three analysis-choice rules.
-
-`eval_human_key.py` reports one number.  That number depends on a choice the
-transducer does not force: a word usually has several analyses, and the code
-took the *first verified analysis in lookup order* (capped at the first six
-analyses, `fst_index.FSTIndex.analyse`).  This script makes the choice explicit
-and measures how much it matters.
-
-    python cree_morphology/evaluation/eval_human_key_analyses.py
-
-Arms, all on the same Plains Cree key words and the same scorer:
-
-  a) first:      first verified analysis in lookup order (what E26 reported)
-  b) any-match:  the first analysis whose split exactly equals *any* CSV
-                   split printed for that word; otherwise the first analysis
-  c) best-F1   : the analysis with the highest boundary F1 against the key
-                   (oracle over analyses; tie-broken by exact match)
-
-Also reported: how many words have more than one analysis, and whether those
-analyses differ in their boundaries or only in their tags; and, for the 59
-words with conflicting human splits, the FST scored against each source's split
-separately and against either.
-
-Outputs `results/human_key_analyses.json`.
-"""
+"""Re-score the FST against the human key under three analysis-choice rules."""
 from __future__ import annotations
 
 import collections
@@ -110,7 +86,6 @@ def main() -> int:
     idx = FSTIndex()
     analyses: dict[str, list[dict]] = {w: verified_analyses(idx, w) for w in primary}
 
-    # Consistency with the reported E26 number
     first_pred = {w: (a[0]["morphs"] if a else None) for w, a in analyses.items()}
     mismatch = [w for w, a in analyses.items()
                 if (a[0]["segmented"] if a else None)
@@ -139,7 +114,6 @@ def main() -> int:
     arm_b["words_matching_some_human_split_rate"] = round(any_hit / len(primary), 4)
     arm_c = {"metrics": penalise(score(best_pred, primary), best_pred, primary)}
 
-    # Multiplicity
     multi_analysis, multi_split, tag_only = 0, 0, 0
     dist_analysis, dist_split = collections.Counter(), collections.Counter()
     examples = []
@@ -180,9 +154,8 @@ def main() -> int:
         })
     conf_primary = score({w: first_pred[w] for w in conflict},
                          {w: primary[w] for w in conflict})
-    # best achievable across (analysis, variant) pairs: each word is credited
-    # against the printed variant its analysis fits best, so this is the oracle
-    # upper bound for the transducer on these words (not a deployable rule).
+    # Best achievable across (analysis, variant) pairs: an oracle upper bound,
+    # not a deployable rule.
     conf_best = {"words": 0, "tp": 0, "fp": 0, "fn": 0, "exact": 0,
                  "chosen": {}}
     for word in conflict:
@@ -294,7 +267,6 @@ def main() -> int:
     OUT.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
                    encoding="utf-8")
 
-    # Report
     print(f"key words: {len(primary)}; analysed: {sum(1 for a in analyses.values() if a)}")
     print(f"consistency: {len(mismatch)} enumerate/analyse disagreements, "
           f"{len(beyond_six)} words with a verified analysis past the six cap "

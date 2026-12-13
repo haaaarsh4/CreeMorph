@@ -1,26 +1,3 @@
-"""E31: shared machinery: splits, arms, windows.
-
-Everything E31 measures goes through this module so that every arm sees the same
-text, the same split and the same decoder.  Three rules are enforced here:
-
-1. **One decoder for every payload arm.** E28's frozen `bpe` decodes by greedy
-   longest match over its 1,024 pieces, *not* by applying merge ranks: merge-order
-   decoding disagrees with it on 5,169 of 20,833 sampled words (24.8 %), measured
-   before the freeze.  A baseline that decoded by merges would differ from the
-   reference in its decoder as well as in the thing it is meant to vary, so
-   `bpe_dropout` and `morph_bpe` use the same greedy decoder and differ only in
-   their vocabulary or their sampling.  At alpha = 0 the dropout arm is
-   bit-identical to `bpe`; `tests/test_e31.py` asserts it.
-2. **No unit is ever dropped.** `windows()` cuts a unit stream into overlapping
-   windows of at most 128, stride 127, so every unit is a target exactly once and
-   the sum of scored characters equals `chars[1:]`.  E30 truncated at 128 and so
-   scored 83.2 % of SAMDS's units against 92.8 % of BPE's (prereg §C).
-3. **The key is scoring-only.** Nothing in this module reads it except
-   `key_folds`/`key_gold`, which exist for evaluation.
-
-Streams (`grid`, `recomb`, `stemhold`) are E29's, unchanged, so the secondary
-endpoints stay comparable with E29/E30 even though the primary test set is not.
-"""
 from __future__ import annotations
 
 import collections
@@ -146,13 +123,7 @@ def key_rows() -> list[dict]:
 
 
 def key_gold() -> dict[str, set[int]]:
-    """word -> boundary offsets, first row per word wins (as E29/E30).
-
-    Six key words carry more than one printed analysis (469 rows, 463 words);
-    E29/E30 scored the first row, and E31 keeps that choice so the F1 numbers
-    stay comparable.  The alternative - unioning the analyses - would silently
-    change six words' gold.
-    """
+    """word -> boundary offsets, first row per word wins (as E29/E30)."""
     out: dict[str, set[int]] = {}
     for r in key_rows():
         w, split = r["word"], r["split"]
@@ -170,7 +141,6 @@ def key_folds(n: int = FOLDS, seed: int = FOLD_SEED) -> list[list[str]]:
     """5 folds grouped by key stem, so no stem straddles two folds."""
     # Fold assignment is at word level, on each word's first-row analysis: six
     # words have two analyses, and grouping by row would put one word in two
-    # folds and split a single stem across folds.
     first: dict[str, str] = {}
     for p in S.pair_rows(key_rows()):
         first.setdefault(p["word"], p["stem"])
@@ -179,7 +149,6 @@ def key_folds(n: int = FOLDS, seed: int = FOLD_SEED) -> list[list[str]]:
         by_stem[stem].add(w)
     # Balance by word count, largest stem group first, ties broken by stem name.
     # Sizes cannot differ by exactly one while whole stems move together, so the
-    # registered rule is "greedy balance" and the achieved spread is reported.
     groups = sorted(by_stem.items(), key=lambda kv: (-len(kv[1]), kv[0]))
     rng = random.Random(seed)
     order = groups[:]
@@ -202,13 +171,7 @@ def fold_of() -> dict[str, int]:
 
 def greedy_dropout(word: str, pieces: set[str], alpha: float,
                    rng: random.Random, maxlen: int = 10) -> list[str]:
-    """Greedy longest match, with the longest candidate refused with prob alpha.
-
-    This is the piece-level analogue of BPE-Dropout (Provilkov et al., 2020):
-    their rule drops merges, and E28's frozen tokenizer stores pieces rather than
-    merge ranks and decodes greedily, so dropping the greedy choice is the one
-    formulation that leaves the decoder identical at alpha = 0.
-    """
+    """Greedy longest match, with the longest candidate refused with prob alpha."""
     out, i = [], 0
     while i < len(word):
         cands = [n for n in range(min(maxlen, len(word) - i), 0, -1)

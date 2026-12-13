@@ -1,29 +1,3 @@
-"""Standalone Cree tokenization experiment: train two small LMs, differ only in tokenizer.
-
-This does not import anything from any other project in the repository. It needs
-only the three data files in ../data.
-
-    python cree_morphology/language_model/cree_lm_experiment.py --build
-    python cree_morphology/language_model/cree_lm_experiment.py --arm standard --steps 400
-    python cree_morphology/language_model/cree_lm_experiment.py --arm barrier  --steps 400
-    python cree_morphology/language_model/cree_lm_experiment.py --arm standard --eval
-    python cree_morphology/language_model/cree_lm_experiment.py --arm barrier  --eval
-
-Design
-------
-* Tokenizers: BPE learned on Cree training word types. The `barrier` arm forbids
-  merges across a heuristic morpheme boundary during learning only; at inference
-  both arms encode unmarked words by greedy longest-match against their own piece
-  vocabulary.
-* Model: 4-layer pre-norm transformer, d=192, 4 heads, context 128, tied
-  embeddings. Identical for both arms, identical seeds and identical *sentence*
-  order, so the only difference is segmentation.
-* Metric: bits per character (BPC) on held-out text, reported separately for
-  tokens inside word forms never seen in training and for all tokens. BPC is
-  comparable across tokenizers; perplexity is not.
-* Word completion: greedy generation of a held-out final word from its sentence
-  context; exact match, separately for seen and unseen target words.
-"""
 from __future__ import annotations
 
 import argparse
@@ -114,12 +88,7 @@ def splits():
 
 def learn_bpe(word_counts: collections.Counter, n_merges: int,
               barrier: bool, segmenter=None) -> list[tuple[str, str]]:
-    """Standard or boundary-blocked BPE.
-
-    `segmenter` defaults to the heuristic inventory above. Later arms pass the FST
-    gold, which keeps the merge procedure identical while changing only the gold
-    standard; that is the fstbarrier counterfactual.
-    """
+    """Standard or boundary-blocked BPE."""
     segmenter = segmenter or segment
     seqs: dict[str, list[str]] = {}
     for word in word_counts:
@@ -181,22 +150,12 @@ ALPHABET = {chr(c) for c in range(97, 123)} | set("âêîôûāēīōū'-")
 
 
 def rank_cut_active(merges: list[tuple[str, str]], cut: int) -> set[str]:
-    """Pieces reachable when merges ranked >= `cut` are never applied.
-
-    The vocabulary is unchanged (all pieces stay in the embedding), but the
-    encoder can only emit these. That is exactly the AB6 manipulation: hold the
-    model and its piece inventory fixed, move only segmentation granularity.
-    """
+    """Pieces reachable when merges ranked >= `cut` are never applied."""
     return ALPHABET | {a + b for a, b in merges[:cut]}
 
 
 def active_from(payload: dict) -> set[str] | None:
-    """The encoder's producible set, if the vocabulary file restricts it.
-
-    Two forms: an explicit `active` list (a vocabulary padded with pieces that
-    exist only to occupy parameter slots), or `rank_cut` (a BPE vocabulary whose
-    high-rank merges are disabled). Absent both, every piece is producible.
-    """
+    """The encoder's producible set, if the vocabulary file restricts it."""
     if payload.get("active"):
         return set(payload["active"])
     cut = payload.get("rank_cut")
@@ -206,18 +165,7 @@ def active_from(payload: dict) -> set[str] | None:
 
 
 class Encoder:
-    """Greedy longest-match over the learned piece vocabulary.
-
-    Every merge output is a piece, so any string is encodable from the alphabet
-    and the merge list; there are no unknown tokens. If `segmenter` is set, the
-    word is first cut at that segmenter's morphs (the `fstseg` oracle) and each
-    morph is then encoded greedily from the same vocabulary.
-
-    `active` restricts what the encoder may *emit* while leaving `pieces` (and
-    therefore the model's vocabulary and parameter count) untouched. This is the
-    mechanism for the AB6 granularity control: same inventory, coarser pieces
-    unavailable.
-    """
+    """Greedy longest-match over the learned piece vocabulary."""
 
     def __init__(self, merges: list[tuple[str, str]], _counts=None,
                  active: set[str] | None = None, dropout: float = 0.0,
@@ -247,14 +195,7 @@ class Encoder:
         return self._greedy(word)
 
     def _merge_dropout(self, word: str) -> list[str]:
-        """BPE with a merge skipped stochastically (Provilkov et al. 2020).
-
-        Deterministic per *word type* (`zlib.crc32`, not `hash`) so training and
-        evaluation see one fixed segmentation per word, while high-rank merges are
-        still applied somewhere in the corpus. That is what keeps every one of the
-        1,066 pieces producible while raising average fertility: a rank *cut* would
-        simply delete the rare pieces, which is a different manipulation.
-        """
+        """BPE with a merge skipped stochastically (Provilkov et al. 2020)."""
         rng = random.Random((zlib.crc32(word.encode("utf-8"))
                              ^ self.dropout_seed) & 0xFFFFFFFF)
         seq = list(word)

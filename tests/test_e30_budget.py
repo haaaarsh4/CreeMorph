@@ -1,4 +1,3 @@
-"""Tests for the E30 exploratory budget check (no training is run here)."""
 from __future__ import annotations
 
 import json

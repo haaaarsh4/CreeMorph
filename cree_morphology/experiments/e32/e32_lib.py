@@ -1,21 +1,3 @@
-"""E32: arms, side information and the model.  One vocabulary, 1,024 pieces.
-
-The design is `docs/PREREGISTRATION_E32.md`.  This module only supplies the
-pieces it names:
-
-* the twelve trained arms (§C) and what each switches on;
-* BPE tokenisation with **morpheme side information** taken from the frozen
-  unsupervised SAMDS payload, never from the human key;
-* compositional character-trigram features inside a BPE token;
-* the Morfessor lattice sampler and its exact segmentation log-probabilities,
-  used for training with sampled segmentations and for the importance-sampled
-  marginal;
-* `windows()` and a scorer that returns per-target log-probabilities, so
-  per-word NLL (the thing E31 did not store) exists for every E32 run.
-
-Everything that touches text goes through `e31_lib`, so the split, the decoder
-and the no-truncation rule are literally E31's and cannot drift.
-"""
 from __future__ import annotations
 
 import math
@@ -286,12 +268,7 @@ def windows_for(tok: Tok, sents, sample: bool = False, shuffle: bool = False):
 
 @torch.no_grad()
 def score_stream(m, tok: Tok, words, device, batch: int = 32):
-    """Per-target log-probability and characters, in stream order.
-
-    Returns (logp, chars, word_spans).  `word_spans` gives, for each word of the
-    sentence, the half-open target range that belongs to it (the `<space>` unit
-    starts the word, as in E31's `item_bpc`), so per-word NLL exists.
-    """
+    """Per-target log-probability and characters, in stream order."""
     ids, chars, pos, aux = tok.encode_full(words)
     wins = windows(ids, chars, pos, aux)
     logp, chs = [], []

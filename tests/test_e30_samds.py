@@ -1,5 +1,3 @@
-"""Tests for SAMDS (E30).  Small synthetic corpora; no LM training except one
-tiny reuse-table smoke test that runs on CPU in a few seconds."""
 from __future__ import annotations
 
 import collections
@@ -15,7 +13,6 @@ import cree_morphology.experiments.e30.e30_samds as S  # noqa: E402
 
 
 def toy() -> collections.Counter:
-    """A paradigm: stems tahk / mihk / sâk with endings ipan / iwak / ôw."""
     stems = ["tahk", "mihk", "sâk", "nip", "kisk"]
     ends = ["ipan", "iwak", "ôw", "ê"]
     c: collections.Counter = collections.Counter()

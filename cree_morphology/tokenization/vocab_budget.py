@@ -1,34 +1,3 @@
-"""E13 -- vocabulary budget at matched parameter count.
-
-The E9/E12 comparison held the model fixed but gave the 642-token arms an
-embedding matrix of only 642x192.  A 4,096-token vocabulary pays ~0.7M extra
-parameters, so "bigger vocabulary did not help" could simply mean "the extra
-parameters went into a sparser softmax".  This experiment removes that
-confound.
-
-Design (pre-registered before the runs):
-
-* Two budgets, 1,024 and 4,096 non-character pieces, each with a standard-BPE
-  arm and a morph-vocabulary arm.  Within a budget the two tokenizers have the
-  same vocabulary size, so their embeddings are the same size too.
-* Across budgets, ``d_model`` is chosen so that total parameters match the
-  642-token baseline (1,927,680, measured) to within 1%:
-      642  -> d=192   1,927,680
-     1024  -> d=188   1,931,136
-     4096  -> d=160   1,920,000
-  The cost of the larger vocabulary is therefore paid in width, not in total
-  parameters.  This is the honest version of "same compute budget".
-* 4,000 steps, batch 16, context 128, three seeds (0,1,2), identical sentence
-  order within a seed.  BPC is used everywhere, so tokenizations are comparable.
-
-Reported: in-context benchmark BPC of substituted unseen forms (primary),
-paired control BPC, unseen penalty, held-out text BPC, fertility and parameter
-count.  Inference is seed-paired against the standard arm at the same budget.
-
-    python cree_morphology/tokenization/vocab_budget.py --build
-    python cree_morphology/tokenization/vocab_budget.py --arm standard1024 --seed 0 --steps 4000 --d-model 188
-    python cree_morphology/tokenization/vocab_budget.py --arm standard1024 --seed 0 --eval --d-model 188
-"""
 from __future__ import annotations
 
 import argparse
@@ -121,11 +90,7 @@ def build() -> int:
 
 
 def intrinsic() -> int:
-    """Boundary alignment and morph coverage at each budget.
-
-    The model result is only interpretable next to this: the hypothesis is that the
-    morph vocabulary wins once its pieces cover enough of the benchmark's morphemes.
-    """
+    """Boundary alignment and morph coverage at each budget."""
     from cree_morphology.tokenization.build_morph_vocab import score, strip
     from cree_morphology.common.fst_index import boundary_offsets  # noqa: F401  (kept for parity)
 
@@ -228,12 +193,7 @@ def evaluate(arm: str, seed: int) -> None:
 
 
 def audit() -> int:
-    """Measured parameter count for every arm that has a vocabulary file.
-
-    The E20 controls claim to hold parameters fixed while moving segmentation, so
-    the claim is checked the same way E13's was: build the model and count.  Reads
-    only existing merges files; nothing is retrained.
-    """
+    """Measured parameter count for every arm that has a vocabulary file."""
     path = RESULTS / "vocab_budget_audit.json"
     out = json.loads(path.read_text()) if path.exists() else {
         "baseline_parameters": BASELINE_PARAMS, "arms": {}}
@@ -270,14 +230,7 @@ def audit() -> int:
 
 
 def calibrate() -> int:
-    """E20 -- pick the granularity control's parameters, without training.
-
-    For the rank-cut arm: fertility on the benchmark and on held-out text as a
-    function of how many merges are active. For the induced arm the same two
-    numbers at each candidate vocabulary budget. The target is the FST morph
-    vocabulary's 7.042 pieces/benchmark word, so that a granularity control and a
-    morphology tokenizer can be compared at equal fertility.
-    """
+    """E20 -- pick the granularity control's parameters, without training."""
     train_sents, test_sents = LM.splits()
     bench = [json.loads(l) for l in
              (RESULTS / "unseen_form_benchmark.jsonl").read_text(encoding="utf-8").splitlines()

@@ -1,29 +1,4 @@
-"""Build a Plains Cree word-splitting dataset from open, human-authored sources.
-
-Every row in `data/human_key/cree_splits.csv` is a word that a human author
-printed with a morpheme break, or a form in a paradigm table whose affix the
-author isolates.  Nothing here calls the GiellaLT transducer: this file is meant
-to be the independent check *on* that transducer, so using it as a builder would
-make the check circular.
-
-Sources are parsed from `data/human_key/text/*.txt`, which `cree_morphology/common/pdf_text.py`
-produces from the PDFs in `data/human_key/raw/`.  The parsers are deliberately
-conservative: a candidate is accepted only when the printed pieces concatenate
-back to the printed word.  Anything that needs an unprinted morphophonemic step
-is dropped rather than guessed, and the count of dropped candidates is reported
-in `results/human_key_stats.json`.
-
-    python cree_morphology/datasets/build_human_key.py
-
-Outputs
--------
-data/human_key/cree_splits.csv     word,split,gloss,word_class,source_id,
-                                   page_or_table,split_type,dialect,confidence,orig_form
-data/human_key/unsplit_forms.csv   word,gloss,word_class,source_id,page_or_table,
-                                   dialect,orig_form,note
-data/human_key/fst_lineage.csv     rows from itwêwina, kept out of the key
-results/human_key_stats.json       counts by source, split_type and dialect
-"""
+"""Build a Plains Cree word-splitting dataset from open, human-authored sources."""
 from __future__ import annotations
 
 import collections
@@ -38,12 +13,8 @@ TEXT = ROOT / "data" / "human_key" / "text"
 OUT = ROOT / "data" / "human_key"
 RESULTS = ROOT / "results"
 
-# Sources written by the team that built the GiellaLT transducer (itwêwina and
-# the ALTLab papers) or by scholars working directly with it.  Rows from these
-# sources are kept, but flagged, so that the evaluation can be repeated on the
-# rows that owe nothing to the transducer.  Wolfart & Carroll 1981 (Meet Cree)
-# predates it by four decades; the Oxford chapter quotes Wolfart 1973 and
-# Dahlstrom 1991, neither of which was written with the transducer in view.
+# Sources written by the transducer's own team are kept but flagged, so the
+# evaluation can be repeated on rows that owe nothing to it.
 LINEAGE_SOURCES = {
     "OKIMASIS_TEXT", "OKIMASIS_WORKBOOK", "SNOEK2014", "HARRIGAN2017",
     "SCHMIRLER2020", "ARPPE2019",
@@ -172,13 +143,7 @@ def harvest_hyphens(doc: Doc, *, source: str, dialect: str, place: str,
                     min_part: int = 1, max_parts: int = 8,
                     require_diacritic: bool = True,
                     need_surface: bool = False) -> None:
-    """Hyphenated tokens from running text or tables.
-
-    `need_surface=True` is for papers whose hyphenated line is an *analysis* of a
-    word printed on an adjacent line.  The de-hyphenated string is then accepted
-    only if it also occurs as a standalone token in the same document, which
-    rejects underlying forms such as Snoek's `ni-atimw-isis` for `nicēmisis`.
-    """
+    """Hyphenated tokens from running text or tables."""
     text = "\n".join(ln for _, ln in doc.lines).replace("ˆ", "").replace("ˈ", "")
     words = set(re.findall(r"[a-zâêîôûāēīōūý']+", text.lower()))
     seen: set[tuple[str, str]] = set()
@@ -244,15 +209,7 @@ def okimasis_equations(doc: Doc, source: str) -> None:
 
 
 def okimasis_paradigms(doc: Doc, source: str) -> None:
-    """Singular/plural, noun/locative and diminutive tables.
-
-    The affix is the one the author states in the rule line above the table
-    ("Add "-k" when ...").  A pair is accepted only if the plural is the
-    singular plus that affix, or the singular minus its final vowel plus the
-    affix (the "drop the vowel and add -a" rules).  The weaker case is marked
-    medium, because the deleted vowel is the author's rule rather than a
-    printed character.
-    """
+    """Singular/plural, noun/locative and diminutive tables."""
     current: list[str] = []
     seen: set[tuple[str, str]] = set()
     for page, buf in doc.pages:
@@ -324,19 +281,8 @@ def okimasis_word_gloss_lists(doc: Doc, source: str) -> None:
             })
 
 
-# Verb charts
-#
-# Every chapter prints a slot chart and then a worked example:
-#
-# vti-1 - Independent Mode
-# 1s ni______ēn.  1s   I _______ it.
-# ...
-# Example: vti-1 “wāpahta - see it”
-# 1s niwāpahtēn.  1s   I see it.
-#
-# The chart states which prefix and suffix belong to each person; the example
-# supplies the printed word.  A row is emitted only where those affixes sit at
-# the edges of the printed form, so the break is the author's, not inferred.
+# Each chapter prints a slot chart and a worked example; a row is kept only
+# where the chart's affixes sit at the edges of the printed word.
 
 _CLASS = r"(vai|vii(?:-\d)?|vti(?:-\d)?|vta(?:-\d)?)"
 _CHART_HEAD = re.compile(rf"^{_CLASS}\b[^\n]*$", re.I)
@@ -452,10 +398,8 @@ def harvest_schmirler() -> None:
     doc = Doc(TEXT / "schmirler2020_pac48.txt")
     harvest_hyphens(doc, source="SCHMIRLER2020", dialect="Plains Cree",
                     place="examples (1), (2)")
-    # Table 2/3 lay the word out above a morpheme row.  The text dump loses the
-    # column alignment, so the only recoverable rows are words built directly
-    # from the slash-marked morphemes printed under them.  We reconstruct each
-    # candidate and keep it only when the pieces concatenate exactly.
+    # The text dump loses column alignment, so only words built from the
+    # slash-marked morphemes are recovered, and only if the pieces join exactly.
     flat = doc.flat()
     for stem, gloss in re.findall(r"\b([a-zâêîôû-]{6,})-\s*'([^']{2,40})'", flat):
         if "-" in stem:
@@ -569,10 +513,8 @@ def bloom_ok(word: str) -> bool:
     return not re.search(r"(.)\1", word)
 
 
-# The Cree texts occupy the first half of the volume and their English
-# translations the second.  Sentence numbers restart with every text, so they
-# cannot be used as keys; the two halves are paired by position instead, and a
-# sentence is called English when it carries several English function words.
+# The volume pairs Cree text with English translation by position; a sentence
+# is called English when it carries several English function words.
 _ENGLISH_HINT = re.compile(
     r"\b(the|and|he|she|they|his|her|him|was|were|is|are|of|that|with|to|it)\b",
     re.I)
@@ -585,13 +527,7 @@ _ENGLISH_TOKENS = {
 
 
 def harvest_bloomfield() -> None:
-    """Word forms only: the volume prints no morpheme breaks.
-
-    Sentences are numbered afresh in each text, so they are grouped per text and
-    the English half is joined by number within its own text, never by global
-    position.  A Cree word still gets only the translation of its sentence; the
-    source prints no word gloss, and the note says so.
-    """
+    """Word forms only: the volume prints no morpheme breaks."""
     if not BLOOM.exists():
         return
     texts: list[dict[str, dict[int, str]]] = []
@@ -644,16 +580,7 @@ MEETCREE = TEXT / "meetcree_checked.tsv"
 
 
 def harvest_meetcree() -> None:
-    """Rows from `meetcree_checked.tsv`, which was read off the page images.
-
-    The archive.org text layer is tesseract output that loses h, î and every
-    long-vowel mark (`nimöbkomân` for nimôhkomân, `sfsip` for sîsîp), so it
-    cannot be parsed for words.  Each transcribed line records the affixes the
-    book prints beside the form ("ni-", "-inân"); this function puts the affix
-    at the edge of the printed word and makes the remainder the stem.  Nothing
-    is split that the book does not print, and a row whose affix is not at the
-    edge is counted as dropped rather than repaired.
-    """
+    """Rows from `meetcree_checked.tsv`, which was read off the page images."""
     if not MEETCREE.exists():
         return
     for line in MEETCREE.read_text(encoding="utf-8").splitlines():
@@ -709,13 +636,7 @@ OXFORD = TEXT / "oxford_checked.tsv"
 
 
 def harvest_oxford() -> None:
-    """Printed hyphenated Cree examples from the Oxford handbook chapter.
-
-    Only the lines transcribed in `oxford_checked.tsv` are used: the chapter
-    also prints Meskwaki, Passamoquoddy, Ojibwe and Oji-Cree, and a blanket
-    hyphen harvester would file those as Cree.  The split is the printed
-    hyphenation, nothing else.
-    """
+    """Printed hyphenated Cree examples from the Oxford handbook chapter."""
     if not OXFORD.exists():
         return
     for line in OXFORD.read_text(encoding="utf-8").splitlines():
@@ -859,9 +780,8 @@ def main() -> int:
     for row in rows:
         for s in row["source_id"].split(";"):
             by_source[s] += 1
-    # A word is "inside a paradigm" when some printed table isolates one of its
-    # affixes (human_paradigm).  The pre-merge rows are used so that a word is
-    # not demoted when the same split is also printed in running text.
+    # A word is "inside a paradigm" when a printed table isolates one of its
+    # affixes; pre-merge rows are used so a word is not demoted.
     paradigm_words = {r["word"] for r in ROWS if r["split_type"] == "human_paradigm"}
     by_dialect_words = collections.defaultdict(set)
     for row in rows:

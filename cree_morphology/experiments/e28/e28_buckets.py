@@ -1,14 +1,3 @@
-"""E28 Question B: raw-count buckets and per-bucket bits per character.
-
-No FST is used to build the buckets.  For each benchmark item the ending is the
-longest suffix of length 2-6 that occurs >=50 times in the training types and
-leaves a stem of >=2 characters; the stem is the remainder.  A stem is unseen
-if that exact string never occurs as a training type.
-
-    python cree_morphology/experiments/e28/e28_buckets.py
-
-Outputs `results/e28_buckets.json`.
-"""
 from __future__ import annotations
 
 import collections

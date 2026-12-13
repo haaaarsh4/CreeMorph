@@ -1,17 +1,4 @@
-"""Draw a random sample of the newly added key rows, with the printed text.
-
-    python cree_morphology/checks/check_new_rows.py [n] [seed]
-
-The sample is for reading by eye: it prints the row (word, split, gloss,
-source, page) next to the source line it was taken from, so a wrong letter or
-a misplaced boundary is visible without opening the book.  The page text is
-the checked transcription for Meet Cree and the Oxford chapter (their PDFs are
-either OCR-damaged or interlinear); for the other sources it is the printed
-line in `data/human_key/text/`.
-
-Output: `results/human_key_new_rows_check.json` plus a markdown table on
-stdout.
-"""
+"""Draw a random sample of the newly added key rows, with the printed text."""
 from __future__ import annotations
 
 import collections

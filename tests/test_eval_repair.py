@@ -1,8 +1,3 @@
-"""Evaluation-repair invariants: folds, subsets, gate, benchmark composition.
-
-These tests read `results/e31_key_eval.json` and the key/benchmark files.  They
-touch no GPU and train nothing.
-"""
 from __future__ import annotations
 
 import csv
@@ -129,13 +124,6 @@ class TestGate(unittest.TestCase):
 
 
 class TestBenchmarkComposition(unittest.TestCase):
-    """The benchmark file is authoritative; the prose list is the one that differs.
-
-    `docs/BENCHMARK_AND_EVALUATION.md` prints 372/361/315/271/163/90/6, but
-    counting `n_morph_boundaries` in results/unseen_form_benchmark.jsonl gives
-    395/362/294/268/163/90/6.  The file wins; the prose is a known disagreement
-    reported in the final summary and must not be copied onto a page.
-    """
 
     def composition(self):
         c = Counter()

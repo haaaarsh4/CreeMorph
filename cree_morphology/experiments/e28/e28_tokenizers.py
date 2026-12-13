@@ -1,12 +1,3 @@
-"""E28: build the eight dictionary-free tokenizers and score them intrinsically.
-
-No FST, dictionary or human key enters any tokenizer.  The key is loaded only
-after a tokenizer is built, for scoring and (on dev only) hyperparameter choice.
-
-    python cree_morphology/experiments/e28/e28_tokenizers.py
-
-Outputs `results/e28_tokenizers/*.json` and `results/e28_intrinsic.json`.
-"""
 from __future__ import annotations
 
 import collections

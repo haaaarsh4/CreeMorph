@@ -1,26 +1,3 @@
-"""Build morphology-derived tokenizers and calibrate boundary alignment.
-
-Three tokenizers are built here, all at the same 642-token vocabulary as the E9
-arms (600 non-character pieces + 38 characters + 4 specials):
-
-* `morphvocab` - the 600 most frequent *morpheme surfaces* from the FST analysis of
-  training types. Encoding is greedy longest-match, so no FST is needed at
-  inference; this is a deployable method.
-* `fstseg` - same vocabulary, but segmentation comes from the FST analysis of the
-  word when one exists (falling back to longest-match inside an unknown morph).
-  This is an *upper bound*, not a deployable method: it isolates how much of the
-  alignment loss is the vocabulary versus the encoder.
-* `fstbarrier` - ordinary BPE with 600 merges, but merges are blocked at *real* FST
-  boundaries instead of the heuristic prefix/suffix inventory. This is the
-  experiment the archive identified as the key missing counterfactual: was the
-  barrier result a failure of the method or of the gold standard?
-
-It also scores every tokenizer against FST gold on the 1,578-item unseen-form
-benchmark and on training types, and reports three chance baselines so that an F1
-of 0.13 can be interpreted instead of merely quoted.
-
-    python cree_morphology/tokenization/build_morph_vocab.py
-"""
 from __future__ import annotations
 
 import collections
@@ -85,12 +62,7 @@ def as_merges(pieces: list[str]) -> list[list[str]]:
 
 def score(words: list[tuple[str, int]], gold: dict[str, dict | None], pieces: set[str],
           mode: str = "longest", ids=None, seed: int = 13) -> dict:
-    """Boundary precision/recall/F1 against FST gold.
-
-    mode: `longest` (tokenizer behaviour), `oracle` (gold morph edges), `random_count`
-    (same number of boundaries as gold, uniformly placed), `random_p` (each interior
-    position with the corpus-average probability), `stride:N`.
-    """
+    """Boundary precision/recall/F1 against FST gold."""
     maxlen = max(len(p) for p in pieces) if mode == "longest" else 0
     rng = random.Random(seed)
     tp = fp = fn = 0

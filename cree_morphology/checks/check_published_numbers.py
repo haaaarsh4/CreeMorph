@@ -1,29 +1,4 @@
-"""Fail if a published number is absent from the results it claims to come from.
-
-    python cree_morphology/checks/check_published_numbers.py
-
-Checked:
-  * the key table in `docs/E31_EXPLORATION_REPORT.md` (between the KEY_TABLE
-    markers) against `results/e31_key_eval.json`;
-  * E32's primary-endpoint and per-arm tables in
-    `docs/E32_EXPLORATION_REPORT.md` against
-    `results/e32_exploration_summary.json`;
-  * the visible text of every `website/*.html` page against the whole results
-    set: the three summaries, the key harness, the tuning table, the corpus
-    stats, and every run JSON under `results/e31_run/` and `results/e32_run/`;
-  * every number stored in the figure payload
-    `website/assets/data/figures.json`, which is what the pages draw.
-
-Two rules keep the page check honest rather than noisy:
-  * tags are stripped before numbers are read, so chart coordinates, inline
-    styles and DOI links are not mistaken for claims;
-  * a number must round to a value that exists at the same printed precision.
-
-Integer counts are not checked here: they are structural (documents, seeds,
-runs) and are derived from the same files by `website/build_data.py`.
-
-Exit status 1 on any miss.
-"""
+"""Fail if a published number is absent from the results it claims to come from."""
 from __future__ import annotations
 
 import json
@@ -46,9 +21,8 @@ EXTRA = [RES / "e31_tuning.json", RES / "verified_corpus_stats.json"]
 RUN_DIRS = [RES / "e31_run", RES / "e32_run"]
 FIGURES = WEB / "assets" / "data" / "figures.json"
 
-# A claim is a number that stands on its own. Licence identifiers such as
-# "AGPL-3.0" and versioned file names are not claims, so a number glued to a
-# word or to a hyphenated word is skipped.
+# A claim is a number that stands on its own; numbers glued to a word or a
+# hyphenated name (AGPL-3.0) are skipped.
 NUM = re.compile(r"(?<![\w.-])-?\d+\.\d+")
 BLOCK = re.compile(r"<(svg|script|style)\b.*?</\1>", re.S | re.I)
 TAG = re.compile(r"<[^>]+>")

@@ -1,17 +1,3 @@
-"""E32: exploration report, generated from the run JSONs only.
-
-    python cree_morphology/experiments/e32/e32_report.py
-
-Reads `results/e32_run/*_grid_ep8.json` (12 arms x 10 seeds) and the frozen
-`results/e32_tuning.json`; writes `docs/E32_EXPLORATION_REPORT.md` and
-`results/e32_exploration_summary.json`.  No number is typed by hand and no run
-is started.
-
-Endpoint definitions, the Holm family (m = 10) and the 0.09 bits/char floor are
-the frozen ones in `docs/PREREGISTRATION_E32.md`; this script does not change
-them.  P10 is `NOT_RUN` because of the registered deviation D1 (no sweep
-builder).  Confirmation seeds 10-19 are `NOT_RUN` by design.
-"""
 from __future__ import annotations
 
 import hashlib
@@ -216,8 +202,6 @@ def build(runs, tuned) -> list[dict]:
         if pid == "P4":
             # The marginal score is mis-scaled: e32_neural's importance weight omits
             # logZ_1, the normaliser of p(seg) at alpha = 1, so each word's mixture is
-            # shrunk by exp(logZ_1). The expected spurious NLL is -mean(logZ_1), about
-            # 3.08 bits/char on this stream, which accounts for the observed 3.46.
             rec["defect"] = ("importance weight omits -log Z_1; the reported "
                              "6.38 bits/char is an implementation artefact, "
                              "not evidence about morphology")

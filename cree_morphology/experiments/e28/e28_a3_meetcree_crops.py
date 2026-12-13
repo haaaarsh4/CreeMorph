@@ -1,10 +1,3 @@
-"""E28 A3: export 20 random Meet Cree rows as image crops with the key row.
-
-Each output image has a header (row id, word, split, book page) and the page
-region around the printed form.  PDF page = book page + 18.
-
-    python cree_morphology/experiments/e28/e28_a3_meetcree_crops.py
-"""
 from __future__ import annotations
 
 import csv

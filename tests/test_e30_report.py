@@ -1,4 +1,3 @@
-"""Tests for the E30 report plumbing: name parsing, series, verdict rules."""
 from __future__ import annotations
 
 import sys

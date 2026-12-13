@@ -1,16 +1,4 @@
-"""Build website/assets/data/splits.json for the demos page.
-
-Reads only released artefacts:
-
-  results/e29_export/e29_segmentations.csv   one row per human-key word, one
-                                             column per system, cells are the
-                                             system's own segmentation
-  results/e29_seg/e29_r5_s0_grid.json        the trained model's output on the
-                                             same words (grid step 5.0, seed 0)
-
-Nothing is invented here: a system that declined to cut a word is stored with a
-single piece, and a system that never saw the word is simply absent.
-"""
+"""Build website/assets/data/splits.json for the demos page."""
 
 import csv
 import json

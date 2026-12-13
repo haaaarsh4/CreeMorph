@@ -1,16 +1,4 @@
-"""Build an FST-validated unseen-form benchmark from lexicon forms absent from training.
-
-Candidate pool: the 46,493 lexicon forms that never occur in training text. A form
-is kept only if the GiellaLT analyser returns an analysis without an error flag and
-the border generator reproduces the exact surface string. Each item stores the
-analysis and the morph-segmented surface, so a future model can be scored on
-production of a form whose morphology is known rather than guessed.
-
-Stratified by number of morph boundaries and word length. Writes
-`results/unseen_form_benchmark.jsonl`.
-
-    python cree_morphology/datasets/build_unseen_benchmark.py --target 2000
-"""
+"""Build an FST-validated unseen-form benchmark from lexicon forms absent from training."""
 from __future__ import annotations
 
 import argparse

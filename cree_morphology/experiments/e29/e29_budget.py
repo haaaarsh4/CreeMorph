@@ -1,32 +1,3 @@
-"""E29: exact parameter counts and compute estimate for the planned arms.
-
-    python cree_morphology/experiments/e29/e29_budget.py [--markdown] [--json PATH]
-
-This instantiates the *planned* module shapes (it trains nothing) so the
-budget-match tables in `docs/E29_PLAN.md` and `docs/PREREGISTRATION_E29.md` are
-measured rather than arithmetic on paper.  `cree_morphology/experiments/e29/e29_model.py` instantiates the
-same shapes and `tests/test_e29.py` asserts the two agree.
-
-Reference: E28's measured BPE arm, 1,923,992 parameters (vocabulary 1,028,
-d_model 188, 4 layers, context 128 units, tied embedding/output).
-
-Units and rates
----------------
-A unit ("chunk") never crosses a word, and - matching BPE, whose first piece of
-a word carries the ``▁`` - the word separator is inside the word's first chunk.
-Cuts are therefore of two kinds:
-
-* **forced**: one per word end (a chunk cannot continue into the next word);
-* **optional**: every other position, where the boundary head decides.
-
-The measured forced-cut rate on `lm_train` is one cut per 8.253 characters
-(1,048,555 words over 8,653,254 characters), i.e. 0.1212 cuts/char.  The rate
-target for target r is therefore the optional rate ``1/r - 0.1212``, and a
-*successful* rate control makes achieved characters per unit equal r (up to
-word-length granularity).  At r = 8 the optional target is negative, so the arm
-clamps to zero optional cuts and degenerates to whole-word units (~7.09
-chars/unit) - reported, not hidden.
-"""
 from __future__ import annotations
 
 import argparse
@@ -86,12 +57,7 @@ class CharEncoder(nn.Module):
 
 
 class LengthOracle(nn.Module):
-    """Control-only input feature: the true length of the current word.
-
-    Deliberately leaky (it tells the model where the word ends before it has
-    read it).  It exists to price the length information that the top-k arm
-    gets for free, and it is never present in a learned arm.
-    """
+    """Control-only input feature: the true length of the current word."""
 
     def __init__(self, d: int):
         super().__init__()
@@ -110,11 +76,7 @@ class UnitStack(nn.Module):
 
 
 class CharDecoder(nn.Module):
-    """Per-chunk character decoder, one causal block over within-chunk slots.
-
-    It replaces BPE's 1,028-way output softmax, so the chunk arms pay for the
-    decoder out of the vocabulary embedding they no longer need.
-    """
+    """Per-chunk character decoder, one causal block over within-chunk slots."""
 
     def __init__(self, d: int, h: int):
         super().__init__()
@@ -174,13 +136,7 @@ def solve_decoder_width(total_without_decoder: int, target: int = REFERENCE) -> 
 
 
 def solve_bpe_width(vocab: int, target: int = REFERENCE) -> tuple[int, int]:
-    """d_model for a BPE arm with `vocab` rows, closest to the reference total.
-
-    d_model must be a multiple of N_HEAD.  For the Pareto variants this leaves
-    gaps wider than the ±1% grid band (BPE-2048 brackets the reference at
-    d=176 -> −2.2% and d=180 -> +1.7%), which the prereg states as a deviation;
-    these points are not grid arms and never enter the Holm family.
-    """
+    """d_model for a BPE arm with `vocab` rows, closest to the reference total."""
     best = None
     for d in range(96, 257):
         if d % N_HEAD:
@@ -212,9 +168,6 @@ PARETO = {"bpe_v512": 512, "bpe_v2048": 2048}
 
 # Effect-floor arithmetic, registered before any run. B2's floor is the minimum
 # detectable effect on 80 held-out words, rounded up. Per-item variance cannot
-# size it: e29_b2_power.py shows both dictionary-free E28 LMs completing 0 of 80
-# `recomb` words exactly, so the maximum-variance bound for a difference of two
-# proportions is used instead.
 Z_TWO_SIDED = 1.959964        # alpha = 0.05, two-sided
 Z_POWER_80 = 0.841621         # 80% power
 B2_ITEMS = 80                 # `recomb` held-out words
@@ -223,14 +176,7 @@ B2_OBSERVED = {"bpe": (0, 80), "morfessor": (0, 80)}   # E28, 3 seeds each
 
 def completion_mde(n_items: int = B2_ITEMS, p: float = 0.5,
                    z_beta: float = Z_POWER_80) -> dict:
-    """Minimum detectable exact-match difference for B2, and its floor.
-
-    Var(d) = 2p(1-p) is the maximum-variance bound for two independent
-    proportions; p = 0.5 maximises it.  SE = sqrt(Var/n), and the MDE at 80%
-    power, two-sided alpha = 0.05, is (z_.975 + z_.80) * SE.  The registered
-    floor is the MDE rounded up to a whole percentage point so it can never sit
-    below the MDE.
-    """
+    """Minimum detectable exact-match difference for B2, and its floor."""
     var = 2.0 * p * (1.0 - p)
     se = math.sqrt(var / n_items)
     mde = (Z_TWO_SIDED + z_beta) * se

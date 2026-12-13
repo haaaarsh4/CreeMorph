@@ -1,19 +1,4 @@
-"""Build the in-context evaluation pool for unseen forms.
-
-For each benchmark form we need a *real* held-out sentence with a slot we can
-replace by a word of the same part of speech. The slot's original word must be a
-training word, so the same sentence gives a matched seen-word control.
-
-The FST supplies the POS: GiellaLT analyses are `lemma+POS+features...`, so the
-second `+`-delimited field is the POS (`N`, `V`, `Ipc`, `Pron`, ...). Substitution
-is POS-matched only; agreement and semantics are not controlled, which is stated
-as a limitation wherever the number is used.
-
-Writes `results/context_pool.json.gz`:
-
-    {"sentences": [[word, ...], ...],
-     "slots": [{"pos": "N", "sent": 12, "idx": 4, "word": "maskwa", ...}, ...]}
-"""
+"""Build the in-context evaluation pool for unseen forms."""
 from __future__ import annotations
 
 import collections

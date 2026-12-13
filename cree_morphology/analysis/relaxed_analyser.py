@@ -1,21 +1,4 @@
-"""E23: how many forms rejected by the strict analyser are real Cree words?
-
-The project verifies a form only when the GiellaLT analyser returns an analysis
-without `Err/` and the border generator reproduces the surface exactly. Rejected
-forms are counted as unverifiable, not as non-words. This module measures how many
-of them the analyser's own error-tolerant pathways accept, using three levels:
-
-    strict    clean analysis, exact surface reproduction (the rule used elsewhere)
-    orth      only `+Err/Orth` analyses regenerate the surface (spelling variation)
-    fragment  only `Err/Frag` analyses regenerate it (tolerance, not morphology)
-
-It is a relaxation of the same lexicon, not an independent dictionary, so it
-describes the strict rule but cannot confirm a variant. Results are reported for
-training types, test types, unseen test types and the benchmark candidate pool,
-then translated into corpus coverage and the number of extra benchmark candidates.
-
-    python cree_morphology/analysis/relaxed_analyser.py
-"""
+"""E23: how many forms rejected by the strict analyser are real Cree words?"""
 from __future__ import annotations
 
 import collections
@@ -70,9 +53,8 @@ class Relaxed:
         # eight are enough to decide the level and keep the pass inside minutes.
         analyses = [(a, w) for a, w in self.analyser.lookup(target)][:8]
 
-        # Level 1: a clean analysis that regenerates one of its own clean forms.
-        # An analysis can be clean while a *different*, Err-flagged analysis of the
-        # same surface is the one regenerated, so both orders are tried per analysis.
+        # Level 1: a clean analysis that regenerates one of its own clean forms;
+        # both orders are tried, since the regenerated form may come from another.
         best = None
         for analysis, _w in analyses:
             clean = "Err/" not in analysis
@@ -155,10 +137,8 @@ def main() -> int:
     # The benchmark's own definition, so the effect on the test set is direct.
     pool = [w for w in lexicon if w not in train_types and w not in test_types]
 
-    # Training types are sampled: the strict/rejected split on the full set is
-    # already released, and the relaxation rate is a proportion, so a uniform
-    # sample of 6,000 types estimates it to +-1% at 99% confidence.  Token coverage
-    # is a ratio estimator over the same sample (see below).
+    # A uniform sample of 6,000 types estimates the relaxation rate to +-1% at
+    # 99% confidence; token coverage is a ratio estimator over the same sample.
     rng = random.Random(23)
     train_sample = sorted(rng.sample(sorted(train_types), min(6000, len(train_types))))
     out: dict = {
@@ -180,10 +160,8 @@ def main() -> int:
         out["populations"][name] = summarise(rows, fst)
         print(json.dumps(out["populations"][name], indent=1), flush=True)
 
-    # Consequence 1: corpus coverage under each rule.  The strict half is taken
-    # exactly from the released gold (no sampling error, so it must reproduce
-    # 12.6%/26.9%); only the *increment* from relaxation is estimated, by a
-    # Horvitz-Thompson sum over the uniform sample of types.
+    # Corpus coverage: the strict half comes from the released gold; only the
+    # increment from relaxation is estimated, by a Horvitz-Thompson sum.
     train_tokens = sum(train_counts.values())
     verified = set()
     with gzip.open(ROOT / "data/gold/gold_train_types.jsonl.gz", "rt",

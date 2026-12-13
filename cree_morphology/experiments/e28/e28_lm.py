@@ -1,11 +1,3 @@
-"""E28: train one tiny Cree LM for one arm and one seed; evaluate BPC.
-
-    python cree_morphology/experiments/e28/e28_lm.py --arm bpe --seed 0
-
-Every arm gets the same 1,028-token vocabulary, the same model shape and the
-same sentence order.  The script refuses to train if the vocabulary is not
-1,028 or the measured parameter count differs from the reference by >0.5%.
-"""
 from __future__ import annotations
 
 import argparse

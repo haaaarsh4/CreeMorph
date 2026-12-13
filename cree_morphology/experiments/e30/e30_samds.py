@@ -1,30 +1,3 @@
-"""E30: slot-aware analogical MDL segmentation (SAMDS).
-
-Unsupervised, dictionary-free, key-free.  Four components, each switchable so
-the two primary ablations are exact re-runs of the same code:
-
-1. **Slot template** - a word is ``prefix* stem+ suffix*``; each zone has its own
-   lexicon and its own length prior.  Costs stored in the payload are *nats*
-   (positive = expensive), not log-probabilities.
-2. **MDL objective** - corpus cost (negative log slot-conditional probability)
-   plus a vocabulary description length of ``(len+1)·log(A)`` nats per type,
-   charged per occurrence.
-3. **Analogical proposals** - a candidate stem/affix boundary is rewarded when
-   the stem it creates is *productive*: it has been seen with several distinct
-   endings elsewhere in the corpus.  The reward reweights the DP; it never
-   forces a cut.
-4. **Reuse consistency** - after the MDL rounds, a small piece LM is trained on
-   the induced segmentation and each piece's mean surprisal is added back as a
-   cost.  **One round only** (an EM-style approximation, stated as such in the
-   prereg); joint optimisation is future work.
-
-Fitting text is ``data/lm_train.jsonl``, the same text the E29 BPE/Morfessor/
-unigram payloads were fitted on, so the comparison is like for like.  The human
-key and the held-out splits are never read here.
-
-    python cree_morphology/experiments/e30/e30_samds.py --fit --out results/e30_tokenizers/samds.json
-    python cree_morphology/experiments/e30/e30_samds.py --fit --ablate proposal --out .../samds_no_prop.json
-"""
 from __future__ import annotations
 
 import argparse
@@ -96,12 +69,7 @@ def piece_costs(counts: dict[str, float], alphabet: int,
 # Analogical proposals
 def stem_endings(types: collections.Counter, max_affix: int = 6,
                  min_stem: int = MIN_STEM) -> dict[str, set[str]]:
-    """stem -> the distinct endings seen on it, over a small affix window.
-
-    For every type and every split ``stem|ending`` with ``|ending| <= max_affix``
-    and ``|stem| >= min_stem``, record the ending.  Only observed types are
-    counted, so this is raw-text statistics, not a lexicon.
-    """
+    """stem -> the distinct endings seen on it, over a small affix window."""
     out: dict[str, set[str]] = collections.defaultdict(set)
     for w in types:
         n = len(w)
@@ -131,12 +99,7 @@ def segment(
     mu: float = MU,
     maxlen: int = MAXLEN,
 ) -> list[str]:
-    """Best ``prefix* stem+ suffix*`` split under the supplied costs.
-
-    State is ``(position, zone, stem_start)``, so the full stem span is known
-    when a candidate boundary is scored for productivity.  A word that cannot be
-    covered returns its characters (never an invalid partial split).
-    """
+    """Best ``prefix* stem+ suffix*`` split under the supplied costs."""
     n = len(word)
     if n == 0:
         return []
@@ -202,14 +165,7 @@ def fit(
     budget: int = BUDGET,
     reuse_scores: dict[str, float] | None = None,
 ) -> dict:
-    """Fit SAMDS and return a payload.
-
-    ``ablate`` is ``none`` / ``proposal`` (γ = 0) / ``reuse`` (μ = 0) /
-    ``slot`` (one lexicon shared by every zone, so the template can no longer
-    tell prefix from stem from suffix) / ``mdl`` (``MDL_W = 0``).  The last two
-    were added for E31; they leave the ``none`` path byte-identical, which
-    ``tests/test_e31.py`` checks against the frozen E30 payload.
-    """
+    """Fit SAMDS and return a payload."""
     if ablate not in ("none", "proposal", "reuse", "slot", "mdl"):
         raise SystemExit(f"unknown ablation {ablate}")
     if budget is not None and budget < 4:
@@ -309,7 +265,6 @@ def _finalise(typed, counts, alphabet, budget, ablate, proposals, reuse,
             seen.add(p)
     # The slot lexicons are a subset of the initial (Morfessor) lexicon, so on a
     # real corpus they can yield fewer than `budget` distinct pieces.  Pad from
-    # that lexicon, exactly as the E28 builders pad to the 1,024-unit budget.
     for p in padding or []:
         if len(pieces) >= total:
             break
@@ -352,12 +307,7 @@ def _finalise(typed, counts, alphabet, budget, ablate, proposals, reuse,
 
 def reuse_refit(typed: collections.Counter, payload: dict,
                 table: dict[str, float]) -> dict:
-    """One E-step with the reuse term on, then rebuild the vocabulary.
-
-    This is the round in which the LM's own surprisals enter the segmentation
-    objective.  It is a single round by design (stated in the prereg), not a
-    joint optimisation.
-    """
+    """One E-step with the reuse term on, then rebuild the vocabulary."""
     alphabet = sorted({ch for w in typed for ch in w})
     cfg = payload["config"]
     proposals = payload.get("proposals")
@@ -398,13 +348,7 @@ def encode_word(word: str, payload: dict, maxlen: int = MAXLEN) -> list[str]:
 
 # Reuse round: a small piece LM scores the pieces it will use.
 def reuse_table(typed: collections.Counter, payload: dict, seed: int = 0) -> dict:
-    """Mean surprisal per piece under a piece LM trained on this segmentation.
-
-    This is the approximate half of the reuse term: the LM is trained once on
-    the final MDL segmentation and its per-piece surprisal is read off the
-    corpus, then fed back as a segmentation cost.  It is not a joint objective
-    and is described as one EM-style round in the prereg.
-    """
+    """Mean surprisal per piece under a piece LM trained on this segmentation."""
     import torch
     import cree_morphology.experiments.e29.e29_model as M
 

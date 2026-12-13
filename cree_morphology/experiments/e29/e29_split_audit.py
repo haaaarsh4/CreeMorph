@@ -1,28 +1,4 @@
 #!/usr/bin/env python
-"""E29 Step 1: data audit before any plan is rebuilt.
-
-Answers, from artefacts that already exist (no model is trained here):
-
-  1. what the Cree split sheet contains, how many words/stems/endings/combinations
-     it supports, and how big a held-out-combination test can be;
-  2. how the old dev/test split relates to the sheet, and whether E28's
-     "bucket A is easier than bucket C" result is a stem effect or a frequency
-     effect;
-  3. what the two new splits contain, and how much of the training text has to be
-     removed for the held-out words to be genuinely held out.
-
-Word-level work uses the **Plains Cree** rows only, because the dev/test split and
-the independent subset live there (the sheet also holds Woods and Swampy rows,
-which are counted in the inventory and never pooled).
-
-Nothing here uses an FST, a dictionary or a segmentation model: the splits are
-read off the human sheet, which is ground truth for grading, not an input to any
-method.
-
-    python cree_morphology/experiments/e29/e29_split_audit.py
-
-Outputs `results/e29_split_audit.json`.
-"""
 from __future__ import annotations
 
 import collections

@@ -1,14 +1,3 @@
-"""E32: one run: train an arm, score C1′, per-word NLL, KN interpolation.
-
-    python cree_morphology/experiments/e32/e32_neural.py --arm bpe_morphpos --seed 0 --stream grid
-    python cree_morphology/experiments/e32/e32_neural.py --tune-one --arm bpe --cfg 3
-    python cree_morphology/experiments/e32/e32_neural.py --tune-merge
-
-Protocol (frozen in `docs/PREREGISTRATION_E32.md`): 8 epochs, 1,024 pieces,
-E31's document-disjoint split and no-truncation windows.  Every run stores
-per-document NLL (for the document bootstrap) and per-word NLL (the split E31
-could not compute), plus the KN⊕neural interpolation at the dev-chosen λ.
-"""
 from __future__ import annotations
 
 import argparse
@@ -181,12 +170,7 @@ def kn_view(lm, order):
 
 
 def kn_arrays(tok, lm, words) -> list[float]:
-    """log p of each target the neural scorer also predicts, in the same order.
-
-    `encode_word_seq` has no BOS/EOS, while the neural stream is BOS + seq +
-    EOS with targets seq + EOS.  The first SPACE is therefore predicted from an
-    empty history, so the two arrays line up element for element.
-    """
+    """log p of each target the neural scorer also predicts, in the same order."""
     ids, _c = tok.encode_word_seq(words)
     seq = list(ids)
     out, hist = [], lm.order - 1

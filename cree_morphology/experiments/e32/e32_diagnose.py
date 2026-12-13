@@ -1,27 +1,3 @@
-"""E32: diagnosis of E31, read-only.  No training, no new model, no inference.
-
-    python cree_morphology/experiments/e32/e32_diagnose.py
-
-Reads only artefacts that already exist:
-
-* `results/e31_run/*.json` - 210 runs, each carrying per-document `nll`/`chars`
-  for the document-disjoint test set and per-word BPC for `recomb`/`stemhold`;
-* the frozen tokenizer payloads, through `e31_lib.Tok`, for fertility and
-  sequence length;
-* `data/lm_train.jsonl` / `data/lm_test.jsonl`, for the seen/unseen split.
-
-It writes `results/e32_diagnosis.json` and a generated `docs/E32_DIAGNOSIS.md`.
-
-**What cannot be computed here, and is not faked.** E31 stored per-document NLL
-but not per-word NLL on the document-disjoint test set, and it saved no model
-weights. A per-word split (seen vs unseen, short vs long) on that set therefore
-cannot be recovered from the stored results; the primary strata below are
-document-level, computed from *document* properties (share of tokens whose type
-never occurs in train, mean word length), and the per-word split is available
-only on `recomb`/`stemhold`, where E31 stored per-item BPC. `per_word_test`
-records this as NOT_AVAILABLE with the reason. E32's own runs store per-word NLL
-so the gap closes for its arms.
-"""
 from __future__ import annotations
 
 import json
@@ -198,12 +174,7 @@ def item_strata(runs, arms, key: str) -> dict:
 
 
 def power(runs, arms, ids, m_family: int) -> dict:
-    """Paired-seed SD on E31's own C1, and the 80 %-power MDE at Holm's alpha.
-
-    MDE = (t_{1-a/2,9} + t_{0.8,9}) * sd / sqrt(10), a = 0.05/m.  This is a
-    two-sided design calculation, not a result: it says what effect the E32
-    design can be expected to detect, and therefore what its floor must be.
-    """
+    """Paired-seed SD on E31's own C1, and the 80 %-power MDE at Holm's alpha."""
     try:
         from scipy.stats import t as tdist
     except Exception:                                     # pragma: no cover

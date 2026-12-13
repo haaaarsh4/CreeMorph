@@ -1,34 +1,3 @@
-"""E15 -- allomorph-aware vocabulary selection (candidate clusters + measurement).
-
-`morphvocab` takes the 600 most frequent FST morph *surfaces*.  Cree has heavy
-allomorphy: the same morpheme appears as ``ni-``/``nit-``, ``o-``/``ot-``,
-``-ihk``/``-ohk`` and so on.  Frequency-ranked surfaces therefore spend several
-of the 600 slots on variants of one morpheme and drop other morphemes entirely.
-This script tests whether spending the budget on *morph classes* instead raises
-coverage and improves segmentation.
-
-Cluster construction (explicitly a candidate set, not a linguistic claim):
-
-1. Every morph in every verified training type gets a slot label from its
-   position relative to the longest morph of the word (prefix / stem / suffix).
-2. Two surfaces are joined when they share a slot label, differ by at most two
-   edits, differ in length by at most two, and agree on the edge that the slot
-   predicts (first character for prefixes and stems, last for suffixes).
-3. Clusters are the connected components.  No frequency threshold beyond the
-   minimum count used to enter the vocabulary.
-
-The script reports cluster-size statistics and checks five alternations that are
-documented in the Cree literature.  The vocabulary then takes variants
-round-robin across clusters (most frequent class first), so a 600-piece budget
-covers more distinct classes than a frequency-ranked list does.
-
-Reported: intrinsic alignment on the unseen-form benchmark, morph coverage,
-fertility, and -- if the intrinsic result is not worse -- three trained seeds on
-the same benchmark used everywhere else.
-
-    python cree_morphology/tokenization/allomorph_vocab.py
-    python cree_morphology/tokenization/allomorph_vocab.py --train --steps 4000
-"""
 from __future__ import annotations
 
 import argparse
@@ -71,9 +40,7 @@ def edit_distance(a: str, b: str, cap: int = 3) -> int:
 
 
 def complete_linkage(members: list[str], count: collections.Counter) -> list[list[str]]:
-    """Greedy complete-linkage clusters: a member must be within 2 edits of every
-    member already in the cluster.  Unlike transitive closure this cannot chain
-    unrelated words together through a shared prefix."""
+    """Greedy complete-linkage clusters: a member must be within 2 edits of every"""
     groups: list[list[str]] = []
     for m in sorted(members, key=lambda x: -count[x]):
         placed = False

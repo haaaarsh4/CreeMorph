@@ -1,9 +1,3 @@
-"""E28: aggregate intrinsic and LM results, apply the pre-registered rule.
-
-    python cree_morphology/experiments/e28/e28_report.py
-
-Writes `results/e28_summary.json` and prints Markdown tables.
-"""
 from __future__ import annotations
 
 import json

@@ -1,4 +1,3 @@
-"""Tests for the E30 runner: tokenizer round-trip, weighted boundary F1, arms."""
 from __future__ import annotations
 
 import sys

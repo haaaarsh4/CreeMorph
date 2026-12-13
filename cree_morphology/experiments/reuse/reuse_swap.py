@@ -1,32 +1,3 @@
-"""E22c: tokenizer swap on a pretrained model, without retraining from scratch.
-
-E22 built its repair vocabularies and trained them from step 0.  The regime in
-which compositional reuse has the best chance is different: a model that has
-already learned to compose under one tokenizer, then meets a new one, so that only
-the units change and the model's existing competence is not thrown away.
-
-This module takes the released 4,000-step standard-BPE checkpoint, transplants its
-weights into the hybrid inventory, and fine-tunes for 500 steps with the same
-optimiser settings as every other arm.
-
-Transplant rule:
-
-* a piece present in both vocabularies keeps its embedding exactly;
-* a piece new to the hybrid starts at the **mean of the old embeddings of the old
-  pieces it segments into**, so the vector begins where its parts already live;
-* the four special tokens are copied;
-* every non-embedding parameter -- blocks, layer norms, position embeddings -- is
-  copied exactly;
-* the optimiser state is **discarded** (fresh AdamW), which is the one deliberate
-  discontinuity.
-
-The control is the identical procedure with the standard inventory: 500 more steps
-of ordinary training.  So the contrast isolates the swap, not the extra compute.
-
-    python cree_morphology/experiments/reuse/reuse_swap.py --build     # merges files + transplanted checkpoints
-    bash scripts/run_reuse_swap.sh         # 500-step continuations, bench, held-out
-    python cree_morphology/experiments/reuse/reuse_swap.py --summary    # bucket deltas vs the control
-"""
 from __future__ import annotations
 
 import argparse

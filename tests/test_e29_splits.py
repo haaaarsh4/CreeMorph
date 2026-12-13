@@ -1,11 +1,3 @@
-"""Unit tests for the E29 held-out splits (Question B).
-
-These assert the two properties the split exists to guarantee:
-
-  * a held-out combination's stem and ending are each attested in training,
-    and the pair itself is not;
-  * a held-out stem appears nowhere in training, while its endings do.
-"""
 from __future__ import annotations
 
 import sys

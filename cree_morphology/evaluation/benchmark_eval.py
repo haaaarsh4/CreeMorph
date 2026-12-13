@@ -1,18 +1,4 @@
-"""B3: in-context prediction of FST-validated unseen word forms.
-
-Each of the 1,578 benchmark items is placed in a held-out sentence in a slot whose
-original word has the same POS. The model encodes the prefix and the target, and
-only the target's characters are scored (`bpc_target`); the same prefix with the
-original word gives `bpc_control`. Their difference is the cost of morphological
-novelty in an otherwise identical context.
-
-The prefix budget is the same in both conditions and scores are bits per
-character, so arms with different segmentations are comparable. A no-context
-`bare` condition is reported for reference.
-
-    python cree_morphology/evaluation/benchmark_eval.py --arm standard --seed 0
-    python cree_morphology/evaluation/benchmark_eval.py --aggregate
-"""
+"""B3: in-context prediction of FST-validated unseen word forms."""
 from __future__ import annotations
 
 import argparse
@@ -138,10 +124,8 @@ def score(model, seqs, starts, clens, index, batch: int = 32):
         logits = model(x)
         logp = F.log_softmax(logits, dim=-1)
         picked = logp.gather(-1, y.unsqueeze(-1)).squeeze(-1)
-        # `picked` is one log-probability per *token*; the binary mask selects the
-        # scored span. Character counts are the denominator only, never a weight:
-        # multiplying a token's nll by its length double-counts long pieces and
-        # biases the comparison toward fine-grained tokenizers.
+        # `picked` is one log-probability per token and the mask selects the
+        # scored span; character counts are the denominator only, never a weight.
         mask = (w > 0).to(w.dtype)
         per_item = -(picked * mask).sum(dim=1)
         for k, j in enumerate(part):
@@ -241,12 +225,7 @@ def per_item_bpc(blob: dict, cond: str) -> list[float]:
 
 def bootstrap_diff(a: list[float], b: list[float], n_boot: int = 2000,
                    seed: int = 31, groups: list[str] | None = None) -> dict:
-    """Paired bootstrap over items, or over context slots when given.
-
-    Several items can share one sentence slot (there are 644 verb slots for 1,162
-    verb items), so items are not independent. Resampling slots is the conservative
-    choice.
-    """
+    """Paired bootstrap over items, or over context slots when given."""
     rng = random.Random(seed)
     n = len(a)
     d = [x - y for x, y in zip(a, b)]
@@ -271,10 +250,8 @@ def bootstrap_diff(a: list[float], b: list[float], n_boot: int = 2000,
 
 
 def aggregate(scope: str = "core") -> int:
-    # E12's summary is deliberately restricted to its own four arms plus the
-    # untrained fstseg reference. E13/E14 arms are compared against their matched
-    # baselines in `next_steps_summary.py`; mixing them here would pair 2,000-step
-    # arms against the 4,000-step standard and invite a wrong reading.
+    # E12's summary keeps only its own four arms plus fstseg; E13/E14 arms are
+    # compared against their matched baselines in next_steps_summary.py.
     core = {"standard", "barrier", "fstbarrier", "morphvocab", "fstseg"}
     arms: dict[str, list[dict]] = collections.defaultdict(list)
     for f in sorted(RESULTS.glob("bench_*.json")):
@@ -330,9 +307,8 @@ def aggregate(scope: str = "core") -> int:
             if diffs:
                 out["paired_vs_standard"][arm] = diffs
 
-    # Seed-level inference. Items share a model, so an item-level interval answers
-    # "is this item set large enough to measure this pair of checkpoints", not
-    # "does the tokenizer help". The dominant variance is the seed; report it.
+    # Items share a model, so the seed is the dominant variance; report seed-level
+    # differences, not an item-level interval.
     seed_diffs = {}
     for arm, blobs in arms.items():
         if arm == "standard":

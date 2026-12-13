@@ -1,35 +1,3 @@
-"""E14 -- does training on FST-verified text help, at a matched token budget?
-
-The model arms in E9/E12 see the whole corpus.  Only 26.9% of its word tokens can
-be verified by the analyser, so most of the supervision is on forms whose
-morphology is unknown.  If the tokenizer's morphological signal is being diluted
-by unverifiable text, then training on clean text should help even when the
-tokenizer is held fixed.
-
-Design (pre-registered):
-
-* **verified** corpus: training documents ranked by the share of their word
-  tokens that are FST-verified types, taken in that order until 250,000 words.
-  This is the cleanest ~24% of the corpus.  (A stricter 80%-per-document cut
-  retains only 3.4% of tokens, too little to train a 1.9M-parameter model on; the
-  share-based cut is the version that keeps the comparison informative.)
-* **verifiedcontrol**: a uniformly random sample of documents from the *full*
-  corpus, drawn until it reaches the verified corpus's exact token count.  Same
-  tokenizer, same steps, same seed, same held-out test set; the only difference
-  is which documents are seen.
-* Tokenizer: the standard 600-merge BPE, copied under both arm names, so the
-  comparison cannot be a tokenizer effect.
-* Primary metric: held-out text BPC on the *full* test set (not filtered), which
-  measures generalisation rather than fit to clean text.
-
-The control matters: comparing a clean subset to the whole corpus would also
-change the number of gradient updates per token and the domain mix.  Matched
-token counts remove both.
-
-    python cree_morphology/language_model/verified_text.py --build
-    python cree_morphology/language_model/verified_text.py --arm verified --seed 0 --steps 4000
-    python cree_morphology/language_model/verified_text.py --arm verified --seed 0 --eval
-"""
 from __future__ import annotations
 
 import argparse

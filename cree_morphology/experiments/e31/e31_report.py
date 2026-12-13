@@ -1,20 +1,3 @@
-"""E31: build the report from run JSONs.  No number is typed by hand.
-
-    python cree_morphology/experiments/e31/e31_report.py
-
-Reads `results/e31_kn/*.json`, `results/e31_run/*.json`, `results/e31_budget*`
-and the frozen preregistration; writes `docs/E31_EXPLORATION_REPORT.md` and
-`results/e31_exploration_summary.json`.
-
-Registered family: **m = 16, fixed in the prereg**.  E4 and E5 are declared `NA`
-in advance (a counting LM cannot express the expectation over sampled
-segmentations) and keep their slots: the correction still uses m = 16 even though
-only 14 tests produce a p-value.  That is conservative by construction.
-
-Δ is printed as `arm − base`, raw.  Negative is better for bits/char.  There is
-no "oriented" number anywhere, because that is exactly the label confusion the
-E31 sign audit found (§B).
-"""
 from __future__ import annotations
 
 import argparse
@@ -43,7 +26,6 @@ M_FAMILY = 16
 SEEDS = tuple(range(10))
 # Runners store -log p in nats; the registered endpoint is bits per character,
 # so convert once here. Calling a nats number "bits" is the instrument error
-# this experiment audits.
 BITS = 1.0 / math.log(2)
 
 

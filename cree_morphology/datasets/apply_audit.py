@@ -1,17 +1,4 @@
-"""Apply the audit verdicts: keep v1, write v2 and the changelog.
-
-Rules
------
-* v1 is a byte-for-byte copy of the key as audited.
-* v2 keeps every row.  A row is never dropped; rows that cannot be verified
-  are labelled `unverified` and stay in the file.
-* Every field change is written to AUDIT_CHANGELOG.csv with the old value,
-  the new value, a reason and the printed evidence.
-* No split is invented.  Where the source prints no boundary, the row is
-  marked `unsupported_split` and its split is left as it was.
-
-    python cree_morphology/datasets/apply_audit.py
-"""
+"""Apply the audit verdicts: keep v1, write v2 and the changelog."""
 from __future__ import annotations
 
 import csv

@@ -1,48 +1,3 @@
-"""E16-E18 -- can the structure be learned without the dictionary?
-
-The rest of this project used the GiellaLT finite-state transducer as *supervision*:
-FST morph surfaces became a vocabulary, FST boundaries became BPE barriers.  That
-answers "does morphology-aware tokenization help?" but not the actual question:
-
-    Can a model learn the internal structural relationships of Cree words without a
-    fully annotated morphological dictionary or a manually constructed analyzer?
-
-So here the FST is demoted to an **answer key**.  Nothing below reads a morph, a
-lemma, a tag or a boundary until the scoring step.  Three dictionary-free learners
-are built from the raw corpus alone, and each is scored against FST gold:
-
-E16  free-unit duality.  A string is a morpheme candidate when it is *both* a
-     free-standing word and a recurring affix -- i.e. it has independent life and
-     bound life.  Cree preverbs (`ê-`, `ka-`, `kî-`, `ni-`) are exactly this.  The
-     ablation is the point: affix recurrence alone (classic Harris/Morfessor
-     stripping) versus duality.  Nothing in the literature tests that constraint on
-     Cree, and it is the cheapest possible dictionary-free cue.
-
-E17  recurrent-substring paradigm induction.  A position is a boundary when the
-     material on *both* sides recurs at the corresponding edge of many other types.
-     Segmentation is a thresholded local-maximum over that score.  The whole
-     hyperparameter grid is published, not just the chosen corner.
-
-E17b paradigm cell filling from raw text.  For a held-out form, the FST gold final
-     morph defines the cell; the learner must rank it from corpus statistics given
-     the stem.  The baseline is unconditional suffix frequency.  This is the only
-     experiment here that tests a *relationship* (stem -> suffix) rather than a
-     boundary, and it needs no segmentation of the held-out word at all.
-
-E18  does the model already know?  A standard-BPE LM was trained on Cree with no
-     morphological information of any kind.  Its own per-character surprisal is
-     used as a boundary detector and scored by AUC against FST gold.  A permutation
-     null says how much of that is just word length.  If the model marks real
-     boundaries, structure was learned from text alone; if it marks only its own
-     tokenizer's edges, the earlier negative result has a mechanism.
-
-Every reported number is written to results/.  FST access is confined to
-`gold_boundaries()` and the scoring functions.
-
-    python cree_morphology/tokenization/unsupervised_structure.py --induce
-    python cree_morphology/tokenization/unsupervised_structure.py --pcf
-    python cree_morphology/tokenization/unsupervised_structure.py --probe --arm standard4096
-"""
 from __future__ import annotations
 
 import argparse
@@ -81,12 +36,7 @@ def load_train_types() -> collections.Counter:
 
 
 def affix_and_word_stats(types: collections.Counter, max_len: int = DUAL_MAX_LEN):
-    """How often does each string occur as a whole word, and as an affix?
-
-    `affix_types[s]` counts *distinct* longer types in which s is a proper prefix or
-    suffix; distinct types rather than tokens is deliberate, so that one very
-    frequent word cannot manufacture a morpheme by itself.
-    """
+    """How often does each string occur as a whole word, and as an affix?"""
     word_count = {w: c for w, c in types.items()}
     affix_types: collections.Counter = collections.Counter()
     affix_tokens: collections.Counter = collections.Counter()
@@ -163,17 +113,7 @@ def unit_vocabulary(units: set[str], affix_tokens) -> list[str]:
 
 def position_scores(word: str, pref, suf, anchors=None, min_count: float = 0.0,
                     total: float = 1.0) -> dict[int, float]:
-    """Score each interior position by the recurrence of both sides.
-
-    `pref[a]` is the token-share of types that begin with `a`; `suf[b]` the share
-    that end with `b`.  A morpheme boundary is where *both* halves are attested
-    units of the language, which is the Harris/Morfessor intuition made explicit.
-    A dual-use anchor on either side adds a small bonus (E16's cue).
-
-    `min_count` is applied to both sides as a token count, so the sensitivity grid
-    actually moves.  The first version accepted `min_count` and never used it, and
-    every grid cell returned the same F1 -- a grid of one point.
-    """
+    """Score each interior position by the recurrence of both sides."""
     out = {}
     for p in range(2, len(word) - 1):
         a, b = word[:p], word[p:]
@@ -209,16 +149,7 @@ def recur_segment(word: str, pref, suf, min_count: float, max_pieces: int,
 
 
 # E17c, EM/Viterbi unigram morph learner (Morfessor-Baseline family)
-#
 # Greedy criteria do not optimise a corpus-wide objective the way Morfessor and
-# Adaptor Grammars do. This is the standard fair test of whether structure can be
-# learned from text alone. Objective (two-part MDL over a unigram morph model):
-#
-# C = sum_w f(w) * sum_{m in seg(w)} -log p(m)      corpus code
-# + lam * (#morphs)                               grammar complexity
-#
-# `lam` is chosen on held-out types by the objective itself, never by boundary F1,
-# so the benchmark stays a one-shot test.
 
 def _viterbi(word: str, logp: dict[str, float], lam: float,
              max_len: int = 12) -> list[str]:
@@ -282,12 +213,7 @@ def corpus_cost(seg: dict[str, list[str]], types: collections.Counter,
 
 
 # E17e, unigram-LM tokenizer (Kudo 2018), dictionary-free
-#
 # Local recurrence is sparse in Cree, so the heuristics above fail. A unigram LM
-# fits a global piece distribution by EM with the vocabulary fixed in advance,
-# needs no annotation, and is the family prior work finds best aligned with
-# morphology. Fit by seeding with frequent substrings, EM, prune and refit. The
-# result is both a segmentation and a vocabulary, serving E17 and E19.
 
 def unigram_lm(types: collections.Counter, vocab_size: int, max_len: int = 10,
                iters: int = 4, refit: int = 3, seed_mult: int = 4):
@@ -326,10 +252,7 @@ def unigram_lm(types: collections.Counter, vocab_size: int, max_len: int = 10,
 
 
 # E17d, branching entropy (Harris 1955; Feng et al. 2011)
-#
 # Parameter-free: a position is a boundary when the strings on each side are
-# followed or preceded by many different characters. Textbook unsupervised
-# segmentation, included as the strongest one-pass dictionary-free baseline.
 
 def branching_entropy(types: collections.Counter, max_len: int = 8):
     right: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
@@ -528,8 +451,6 @@ def induce() -> int:
 
     # E17c: `lam` is chosen on a 90/10 split of types by the model's own code
     # length, never by boundary F1. crc32 is used instead of hash() because Python
-    # salts string hashing per process, which would make the published lambda
-    # different on every run.
     def _stable(w: str) -> int:
         return zlib.crc32(w.encode("utf-8")) % 10
 
@@ -572,8 +493,6 @@ def induce() -> int:
 
     # E19 vocabularies. Ranking mirrors `morphvocab`: token frequency, length > 1,
     # no FST or lexicon. A unigram LM can return fewer non-character pieces than
-    # the standard arm, so pad with the next most frequent corpus substrings to
-    # keep the parameter audit exact.
     filler: list[str] = []
     for w, c in types.items():
         if c < 2:
@@ -627,7 +546,6 @@ def induce() -> int:
         seg_u, logp_u, vocab_u = unigram_lm(types, n)
         # Two intrinsic numbers: the unigram model's own Viterbi segmentation, and the
         # greedy longest-match encoding of the same vocabulary (the rule every other
-        # arm in this study uses, so E19 stays apples-to-apples).
         _, res_vit, _ = score_segmenter(
             f"vit{n}", lambda w, s=seg_u, lp=logp_u: s.get(w) or _viterbi(w, lp, 0.0),
             bench, gold)
@@ -676,14 +594,7 @@ def pcf() -> int:
         return sorted_types[lo:hi]
 
     def siblings(word: str, stem: str, min_sibs: int = 8):
-        """Longest prefix backoff: exact stem first, then shorter prefixes.
-
-        Exact stem conditioning has almost no evidence in Cree -- surface stems are
-        allomorphic, so the same stem string often occurs once -- and a model that
-        silently ranks 300 ties at random would be measuring nothing.  Backing off to
-        the longest prefix with at least `min_sibs` attested continuations is the
-        standard fix and is still corpus-only.
-        """
+        """Longest prefix backoff: exact stem first, then shorter prefixes."""
         for L in range(len(stem), 2, -1):
             sibs = [t for t in starts_with(stem[:L]) if t != word]
             if len(sibs) >= min_sibs:
@@ -717,7 +628,6 @@ def pcf() -> int:
             exact += 1
         # Stem-conditioned: how many attested types share this stem and this ending?
         # The denominator is the stem's own family size, so a frequent stem does not
-        # win by being frequent.
         scored = []
         for s in cands:
             c = sum(1 for t in sibs if t.endswith(s))
@@ -847,7 +757,6 @@ def probe(arm: str) -> int:
                 logp = F.log_softmax(logits, dim=-1)
                 # Per-character surprisal: each token's own log-probability, placed
                 # at the token's first character.  Positions inside a token are not
-                # candidates, the model has no opinion there.
                 char_score: dict[int, float] = {}
                 cpos = 0
                 for t in range(r["start"], n):
@@ -873,9 +782,6 @@ def probe(arm: str) -> int:
 
     # Null: keep every word's own surprisal distribution *and* its own number of
     # boundaries, and place that many boundary labels at random among its candidate
-    # positions.  Rotating profiles across words would not work, the pooled
-    # positive/negative multisets are invariant under rotation, so such a "null" is
-    # literally the observed statistic (this was the first version's bug).
     perm_aucs = []
     rng = random.Random(11)
     for _ in range(20):
@@ -910,21 +816,7 @@ def probe(arm: str) -> int:
 
 
 def induce_fertility_matched() -> int:
-    """E20 -- the granularity control, done dictionary-free.
-
-    The E13 FST vocabulary beats standard BPE by 0.34 bits/char at 2,000 steps and
-    loses at 4,000. Two things differ between those arms and BPE, and until now they
-    were confounded: the pieces are *morphological*, and they are *finer* (7.04 vs
-    6.26 pieces/word). This mode builds a vocabulary that is identical in kind to the
-    E17e one but sits at the FST arm's fertility, so granularity can be varied with
-    the dictionary still absent.
-
-    It scans unigram-LM budgets, scores each by greedy longest-match fertility and by
-    FST boundary F1 (the FST is read only inside `score`), keeps the budget nearest
-    the target, and writes a vocabulary padded to the 1,066-token budget with the
-    induced pieces listed as `active` so padding occupies parameters without ever
-    being emitted.
-    """
+    """E20 -- the granularity control, done dictionary-free."""
     types = load_train_types()
     bench, gold = load_benchmark()
     target = 7.042
@@ -970,8 +862,6 @@ def induce_fertility_matched() -> int:
 
     # The 1,024 budget's realised token count is 1,066 = 4 specials + 38 alphabet
     # characters + 1,024 pieces. `build_vocab` unions the alphabet in on its own, so
-    # the padding has to leave room for it or the arm ends up 0.55% over baseline
-    # (outside the 0.5% parameter-matching rule this study states).
     limit = 1066 - 4 - len(CHARS)
     pad: list[str] = []
     for p, _ in filler_counts.most_common():

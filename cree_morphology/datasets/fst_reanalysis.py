@@ -1,22 +1,4 @@
-"""FST-gold re-analysis: real morphology instead of the heuristic segmenter.
-
-Uses the GiellaLT Plains Cree analyser and the generator that emits morpheme
-boundaries (`<` for a boundary after a preverb/prefix, `>` before a suffix). The
-analysis strings carry lexicon tags of the form `@...@`; those are stripped before
-generation and after it, leaving the surface string with boundary markers.
-
-Three questions are answered:
-
-1. Coverage: how many held-out unseen word types, and how many lexicon forms
-   absent from training text, receive a real FST analysis? This decides whether the
-   corpus's "unseen forms" are verifiable Cree words or spelling variants/noise.
-2. Gold agreement: how often does the heuristic prefix/suffix inventory used in E1
-   place a boundary where the FST does?
-3. E6: boundary precision/recall/F1 of the standard and barrier tokenizers against
-   FST gold, replacing the heuristic gold in E1.
-
-    python cree_morphology/datasets/fst_reanalysis.py
-"""
+"""FST-gold re-analysis: real morphology instead of the heuristic segmenter."""
 from __future__ import annotations
 
 import collections
@@ -33,9 +15,8 @@ FST = DATA / "fst"
 RESULTS = ROOT / "results"
 TAG = re.compile(r"@[^@]*@")
 CLEAN = re.compile(r"[^a-zA-ZâêîôûÂÊÎÔÛāēīōū'\-]")
-# The corpus mixes macron and circumflex conventions; the analyser is built for
-# circumflex SRO. The mapping is one character to one character, so boundary
-# offsets remain valid for the original string.
+# The corpus mixes macron and circumflex; the fold is one character to one, so
+# boundary offsets stay valid.
 NORM = str.maketrans({"ā": "â", "ē": "ê", "ī": "î", "ō": "ô", "ū": "û", "ý": "y"})
 
 sys.path.insert(0, str(ROOT))
@@ -129,7 +110,6 @@ def main() -> int:
 
     print(f"train types {len(train_types):,}; test tokens {sum(test_counts.values()):,}", flush=True)
 
-    # 1. coverage
     test_types = list(test_counts)
     test_gold = {w: gold(w) for w in test_types}
     unseen = [w for w in test_types if w not in train_types]
@@ -154,7 +134,6 @@ def main() -> int:
     }
     print(json.dumps(coverage, indent=1), flush=True)
 
-    # 2. heuristic vs FST agreement on FST-analysable test words
     sys.path.insert(0, str(ROOT))
     from cree_morphology.tokenization.tokenizer_experiment import segment  # heuristic inventory used in E1
 
@@ -175,7 +154,6 @@ def main() -> int:
         agree["fn"] += len(gb - hb)
     heuristic = dict(zip(("precision", "recall", "f1"), f1(agree["tp"], agree["fp"], agree["fn"])))
 
-    # 3. tokenizer boundary scores against FST gold
     tokenizers = {}
     per_word: dict[str, list[tuple[int, int, int]]] = {}
     for name in ("standard", "barrier"):
@@ -200,9 +178,8 @@ def main() -> int:
         tokenizers[name] = {"precision": p, "recall": r, "f1": score,
                             "words_scored": sum(1 for w in test_types if test_gold.get(w))}
 
-    # Paired bootstrap over words: is the standard-vs-barrier F1 gap stable at this
-    # sample size? Resample words with replacement, recompute both F1s, take the
-    # 2.5/97.5 percentiles of the difference.
+    # Paired bootstrap over words: resample both F1s and take the 2.5/97.5
+    # percentiles of the difference.
     import random
 
     rng = random.Random(29)

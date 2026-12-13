@@ -1,21 +1,3 @@
-"""E30: train one system for one seed on one stream and score the endpoints.
-
-    python cree_morphology/experiments/e30/e30_run.py --arm samds --seed 0 --stream grid --epochs 2
-
-Systems (all at the same 1,028-unit vocabulary and 1.9M-parameter budget):
-
-``bpe`` / ``unigram`` / ``morfessor``  E28's frozen payloads, as in E29.
-``e29_r5``                             the frozen E29 chunker (its own tokenizer).
-``samds``                              E30's slot-aware analogical MDL segmenter.
-``samds_no_prop`` / ``samds_no_reuse`` its two primary ablations (γ = 0, μ = 0).
-
-Budget is in **epochs**, not steps: E29's 4,000 steps were ~1 epoch and left
-every neural arm behind a word n-gram, so the epoch count is the unit that is
-reported.  The epoch count is the one frozen in ``docs/PREREGISTRATION_E30.md``.
-
-Every endpoint function is imported from ``e29_run`` unchanged, so the numbers
-are the same arithmetic as E29's.  The human key is read only in scoring.
-"""
 from __future__ import annotations
 
 import argparse

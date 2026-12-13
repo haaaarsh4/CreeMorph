@@ -1,27 +1,3 @@
-"""E29: observed item-level variance for the B2 word-completion endpoint.
-
-    python cree_morphology/experiments/e29/e29_b2_power.py
-
-B2 is exact-match word completion on the 80 `recomb` words: give the model the
-first half of the word and greedily decode the rest.  Before any E29 run exists
-there is no E29 variance, so this script measures the *variance structure* of
-that task on the only real measurements available: the E28 BPE and Morfessor
-LMs (10 seeds, `results/e28_models/`).  Those models answer the same question on
-the same 80 words, so the discordance rate between two dictionary-free arms is
-an observed quantity, not an assumption.
-
-What it is used for
--------------------
-The item-level paired bootstrap in the prereg needs a per-item variance.  This
-script reports the observed variance of the paired per-item difference,
-``Var(d_i)`` with ``d_i in {-1, 0, +1}``, and the resulting minimum detectable
-effect at n = 80, 80% power, two-sided alpha = 0.05 - for the item-level
-bootstrap and for the registered 10-seed paired t.  It does **not** predict B2:
-E28 models were trained on the unfiltered corpus, so these accuracies are an
-upper bound for a model that has seen the words.  Only the variance is reused.
-
-No FST, no key beyond the split membership, nothing is trained.
-"""
 from __future__ import annotations
 
 import json

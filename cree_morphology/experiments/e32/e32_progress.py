@@ -1,22 +1,3 @@
-"""E32: read-only progress readout for tuning and the exploration grid.
-
-    python cree_morphology/experiments/e32/e32_progress.py                    # one snapshot
-    python cree_morphology/experiments/e32/e32_progress.py --count            # finished grid runs
-    python cree_morphology/experiments/e32/e32_progress.py --complete          # exit 0 when everything is done
-    python cree_morphology/experiments/e32/e32_progress.py --tuning-complete   # exit 0 when tuning is frozen
-    python cree_morphology/experiments/e32/e32_progress.py --stale-minutes 45
-
-Read-only: it opens `results/e32_tuning_parts/*`, `results/e32_run/*`,
-the frozen preregistration, `/proc` and `nvidia-smi`, and never starts, stops,
-repairs or writes anything.
-
-A tuning configuration counts as finished only when its JSON parses and carries
-the identity the driver queued (`arm`, `idx`, numeric `dev_bpc`); a grid run
-counts only under the driver's own rule (`e32_program.done`) - arm, seed, a
-numeric `c1_doc_bpc` and the frozen epoch count.  A file truncated by a crash is
-therefore reported as partial and never counted, exactly as the driver treats it.
-Anything that cannot be measured prints PENDING instead of a guessed number.
-"""
 from __future__ import annotations
 
 import argparse

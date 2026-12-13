@@ -1,4 +1,3 @@
-"""Paired fresh-seed check for the only literal success-rule flag (B5)."""
 import json, statistics
 from pathlib import Path
 import numpy as np

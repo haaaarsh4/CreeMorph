@@ -1,18 +1,3 @@
-"""E31: the dev-only epoch ladder (§G) and its mechanical decision rule.
-
-    python cree_morphology/experiments/e31/e31_budget.py --gpus 0,2        # 2 arms x 4 counts x 3 seeds
-    python cree_morphology/experiments/e31/e31_budget.py --decide --write  # apply the rule, print the result
-
-Exploratory, dev-only, no test set, no Holm family.  It exists to choose the
-epoch count by a rule instead of by taste: the smallest E in {1,2,4,8} whose dev
-bits/char changes by less than 0.01 between E and the next doubling for **both**
-arms; otherwise 8.  `--write` rewrites the `**Frozen budget:**` line in
-`docs/PREREGISTRATION_E31.md` - nothing else in that file is touched.
-
-The ladder uses the E29/E30 default model shape (d = 188, no dropout, wd 0.01):
-the budget is a property of the corpus and the epochs, not of the tuned
-configuration, and tuning happens after the budget is frozen.
-"""
 from __future__ import annotations
 
 import argparse

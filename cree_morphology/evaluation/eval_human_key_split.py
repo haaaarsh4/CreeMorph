@@ -1,24 +1,4 @@
-"""E27: the enlarged human key: dev/test split, lineage split, analysis choice.
-
-The key was extended with two independent sources (Wolfart & Carroll 1981 and
-the printed examples in Oxford's Algonquian chapter).  This script reports the
-numbers the extension changes:
-
-  * 100 Plains Cree words are held out as development data (seeded sample);
-    every headline number is the rest, the test set;
-  * every arm is scored under the three analysis-choice rules (first analysis,
-    any analysis that matches a printed split, best-F1 over analyses), with
-    percentile bootstrap intervals over test words;
-  * the same arms are repeated on the rows that owe nothing to the GiellaLT
-    transducer (`lineage == fst_team` marks Okimāsis, Snoek, Harrigan,
-    Schmirler and Arppe), because those rows are not independent evidence;
-  * the dictionary-free baselines (unigram-LM, BPE, random cut) are retrained
-    on the plain training text and rescored on the same test words.
-
-    python cree_morphology/evaluation/eval_human_key_split.py
-
-Outputs `results/human_key_split_eval.json`.
-"""
+"""E27: the enlarged human key: dev/test split, lineage split, analysis choice."""
 from __future__ import annotations
 
 import collections

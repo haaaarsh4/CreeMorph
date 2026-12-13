@@ -1,27 +1,3 @@
-"""E29: build Archer's blinded grading sheet.  It prepares; it never grades.
-
-    python cree_morphology/experiments/e29/e29_grading_pack.py --words 40
-    python cree_morphology/experiments/e29/e29_grading_pack.py --words 20 --out results/e29_grading_small
-
-The **sources are fixed before grading starts** and are not chosen after seeing
-anything: three systems (`e29_r5`, `bpe`, `morfessor`) plus two controls
-(`human_key`, the key's own segmentation, and `random`, a matched-rate random
-cut).  `human_key` is a *control*, not a system: it prices how well the sheet and
-rubric agree with the sheet's own authority.  Providing it to a grader who does
-not see the key is not self-grading, and no automatic score of Archer's grades is
-computed here.
-
-Every proposal is shuffled per word and re-labelled (`A`, `B`, …), so a grader
-cannot track one system across rows.  The mapping is written to a separate file
-that must not travel with the sheet.
-
-Outputs (under `results/e29_grading/`, which is git-ignored: the split sheet is
-**not released** pending the OCAP/CARE decision with Archer):
-
-* ``grading_sheet.csv``  one row per (word, proposal), grade columns blank
-* ``blinding_key.csv``   item_id → source, kept apart from the sheet
-* ``manifest.json``      counts, sampling seed, sources, git commit, date
-"""
 from __future__ import annotations
 
 import argparse

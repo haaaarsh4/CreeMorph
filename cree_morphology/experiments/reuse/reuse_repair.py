@@ -1,37 +1,3 @@
-"""E22: the repair experiment. Can the reuse failure be fixed?
-
-E21 showed the dictionary vocabulary is best where nothing new must be composed
-and worst where a known ending must attach to an unseen stem.  That is a
-*mechanism* claim, and it implies two specific defects, each of which can be
-repaired without touching the model:
-
-1. **Character fallback on a new stem.**  The morph vocabulary can only emit
-   morph surfaces and single characters.  When a stem is unseen, every one of
-   its characters becomes a token, which makes `suffix_only` items long and
-   locally unpredictable.  Repair: a *hybrid* vocabulary that keeps morph pieces
-   for known material and the standard BPE merges as a fallback, so a new stem
-   costs subword pieces instead of characters.
-2. **Canonical/allomorph mismatch (F19).**  The vocabulary holds one surface per
-   morpheme, but the benchmark contains the other surfaces of the same morpheme
-   (`-ak` vs `-wak`).  Repair: add the attested *surface variants* of the
-   frequent morphs, keeping the canonical forms so boundary alignment is not
-   traded away.
-
-Both vocabularies are built at the same piece budget (1024) and padded to the
-standard arm's exact piece count, so the model's parameter count is identical
-and only the encoder differs.
-
-This module has three modes:
-
-    python cree_morphology/experiments/reuse/reuse_repair.py --build       # write the four vocabulary files
-    python cree_morphology/experiments/reuse/reuse_repair.py --intrinsic   # mechanism test, before any training
-    python cree_morphology/experiments/reuse/reuse_repair.py --summary     # bucket deltas after training
-
-The intrinsic mode is the pre-registered gate: it reports, per bucket, how often
-the final morph is an emittable piece and what share of an unseen stem's
-characters can be covered by multi-character pieces.  If the vocabulary does not
-move those numbers, the hypothesis is wrong and training it would only add noise.
-"""
 from __future__ import annotations
 
 import argparse
@@ -78,11 +44,7 @@ def as_merges(pieces: list[str]) -> list[list[str]]:
 
 def write_arm(arm: str, pieces: list[str], target_pieces: int,
               filler: list[str], note: str) -> dict:
-    """Write a vocabulary padded to `target_pieces` distinct pieces.
-
-    `active` is the intended inventory; padding merges exist only to occupy the
-    parameter slots the standard arm also pays for (the induced_fert mechanism).
-    """
+    """Write a vocabulary padded to `target_pieces` distinct pieces."""
     pieces = list(dict.fromkeys(p for p in pieces if len(p) > 1))
     active = set(pieces)
     merges = as_merges(pieces)

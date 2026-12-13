@@ -1,10 +1,3 @@
-"""E31: unit tests for the instrument, not for the results.
-
-Fast tests run always.  The one slow test (refitting SAMDS and comparing with the
-frozen E30 payload) is skipped unless E31_SLOW=1, because it takes minutes and
-the same invariant is re-checked once, deliberately, by
-`cree_morphology/experiments/e31/e31_tokens.py --verify`.
-"""
 from __future__ import annotations
 
 import json
@@ -161,7 +154,6 @@ class TestStatistics(unittest.TestCase):
         self.assertAlmostEqual(R._t_p(0.0, 9), 1.0, places=6)
 
     def test_na_slots_keep_the_family_size(self):
-        """A missing p-value must not shrink m: that is the whole point."""
         p = {"E1": 0.01}
         self.assertAlmostEqual(R.holm_fixed(p, 16)["E1"], 0.16, places=6)
 
@@ -183,7 +175,6 @@ class TestSignDiscipline(unittest.TestCase):
 
 class TestAudit(unittest.TestCase):
     def test_e30_numbers_survive_the_label_fix(self):
-        """The label edit must not have touched a single numeric cell."""
         summary = json.loads((L.RES / "e30_exploration_summary.json")
                              .read_text(encoding="utf-8"))
         by_id = {r["id"]: r for r in summary["endpoints"]}

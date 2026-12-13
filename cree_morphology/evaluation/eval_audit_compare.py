@@ -1,17 +1,4 @@
-"""Before/after evaluation for the human-key audit.
-
-Runs the E27 protocol (100 development words, seed 23, rest test; first /
-any-analysis / best-F1; independent subset) on
-
-  v1        the key as audited,
-  v2        the same rows with audit corrections, every row kept,
-  v2 usable only the rows whose split is printed (drops not_cree,
-            unsupported_split, unverified, reconstructed_from_table, duplicate).
-
-    python cree_morphology/evaluation/eval_audit_compare.py
-
-Writes results/human_key_audit_eval.json.
-"""
+"""Before/after evaluation for the human-key audit."""
 from __future__ import annotations
 
 import csv

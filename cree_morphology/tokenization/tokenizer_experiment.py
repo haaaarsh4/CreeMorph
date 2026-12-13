@@ -1,42 +1,3 @@
-"""Tokenizer experiments for the morphology-emergent Cree research programme.
-
-Why this file exists
---------------------
-`tools/tokenizer_lab.py` trains a "morpheme-constrained" BPE on strings that
-still contain the `|` boundary marker and then *evaluates* both tokenizers on
-those same marked strings. The marker is therefore visible at inference, so the
-reported boundary recall of 0.999 measures "can the model copy the separator it
-was handed", not "does the tokenizer place boundaries where morphology does".
-MorphBPE (Asgari et al., Findings of ACL 2026) is explicit that the constraint
-applies during merge *training* only; inference is unchanged.
-
-This script fixes that and measures the questions the research actually asks:
-
-  1. With barriers used only while learning merges, and inference on unmarked
-     words, does a barrier-constrained BPE place token boundaries on morpheme
-     boundaries better than standard BPE at the same vocabulary size?
-  2. Does it tokenize *unseen* word forms more compositionally -- with fewer
-     tokens, and with pieces that were learned on seen words -- than standard
-     BPE?
-  3. Does the same surface morpheme get the same token sequence across words
-     (morphological consistency), which is the property MorphBPE claims?
-
-It also scores the tokenizer the live pipeline actually uses (Qwen base vs the
-Cree-extended tokenizer in the work directory) on the same held-out words, so
-the research numbers and the production numbers are comparable.
-
-Gold segmentation is the documented prefix/suffix inventory in
-`tools/tokenizer_lab.py`, not the GiellaLT FST. It is a weak gold standard:
-boundary scores are evidence about the segmenter as much as the tokenizer. The
-GiellaLT FST is the correct instrument and is used by `cree_morphology/datasets/fst_reanalysis.py`
-(E6), which retracts this script's boundary conclusion; the numbers here are kept
-as a record of the heuristic artefact.
-
-    python cree_morphology/tokenization/tokenizer_experiment.py
-    python cree_morphology/tokenization/tokenizer_experiment.py --merges 2000 --train-types 60000
-
-Outputs `results/tokenizer_experiment.json`.
-"""
 from __future__ import annotations
 
 import argparse
@@ -260,12 +221,7 @@ def score(encode_fn, test_counts: collections.Counter,
 
 def composition_report(test_counts: collections.Counter, train_types: set[str],
                        lexicon: dict, seed: int = 17) -> dict:
-    """Classify unseen test forms by whether their stem/suffix material is seen.
-
-    This is an orthographic proxy, not morphology: a shared 6-character prefix
-    is not proof of a shared stem. It is reported because it is measurable, and
-    labelled as a proxy everywhere it is used.
-    """
+    """Classify unseen test forms by whether their stem/suffix material is seen."""
     def prefixes(pool: set[str], n: int) -> set[str]:
         return {w[:n] for w in pool if len(w) >= n}
 
@@ -295,8 +251,6 @@ def composition_report(test_counts: collections.Counter, train_types: set[str],
         buckets[bucket(word)] += count
         # Control: the same letters in a random order. Character inventory and
         # length are held fixed; only the order that makes morphology possible
-        # is destroyed. If the real rate does not beat this, the proxy measures
-        # alphabet overlap rather than composition.
         for _ in range(3):
             chars = list(word)
             rng.shuffle(chars)
@@ -369,7 +323,6 @@ def production_tokenizers(test_counts: collections.Counter, train_types: set[str
         res["sentence_fertility"] = round(tk / max(1, words), 3)
         out[name] = res
     return out
-
 
 
 def main() -> int:

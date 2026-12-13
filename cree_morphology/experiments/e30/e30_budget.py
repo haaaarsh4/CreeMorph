@@ -1,22 +1,3 @@
-"""E30 budget-confound check: EXPLORATORY, dev carve-out only.
-
-The E29 grid trained for a fixed 4,000 steps, which is ~0.99 epochs of the
-64,361-sentence ``grid`` stream.  Every neural arm therefore stopped at roughly
-one epoch.  Before freezing the E30 budget this script asks one question:
-
-    Does the E29 C1 gap (e29_r5 worse than BPE on lm_test) shrink when both
-    arms are trained for 1, 2 and 4 epochs instead of 4,000 steps?
-
-It is **exploratory**: 2 arms x 3 epoch counts x 3 seeds (0-2), evaluated on the
-2,000-sentence dev carve-out only (never lm_test, never the held-out word
-streams).  Nothing here enters an E30 endpoint or the Holm family; the numbers
-exist solely to justify the budget written into ``docs/PREREGISTRATION_E30.md``.
-E29's frozen ``results/e29_run/`` files are never read for writing and never
-modified - every output goes to ``results/e30_budget/``.
-
-    python cree_morphology/experiments/e30/e30_budget.py --gpus 0,2                 # driver
-    python cree_morphology/experiments/e30/e30_budget.py --worker --arm bpe --seed 0 --epochs 2 --gpu 0
-"""
 from __future__ import annotations
 
 import argparse

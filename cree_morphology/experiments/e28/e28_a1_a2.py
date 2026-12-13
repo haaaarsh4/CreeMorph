@@ -1,29 +1,3 @@
-"""E28 Part A1/A2: why 148 Plains key words have no strict analysis, and what
-the six-analysis cap costs.
-
-Report only: this script writes JSON; it changes no data, gold or benchmark.
-
-A1
-  * classify every one of the 463 Plains key words as
-      accepted (strict, within the six-analysis cap),
-      beyond_cap (strict analysis exists, but only after rank 6),
-      only_err (every analysis is an +Err/ fallback),
-      clean_no_roundtrip (a clean analysis exists but the border generator
-      cannot reproduce the surface),
-      no_output (the analyser returns nothing at all);
-  * report POS (from the verified training types) and key morpheme count for
-    each class, with ten examples per class;
-  * re-score the filter-rejected words and the whole test set under four
-    increasingly permissive rules: strict/cap-6, strict/all, +Err/Orth, and
-    every +Err/ pathway.
-
-A2
-  * remove the cap on the 23,568 released training types, the 1,578 benchmark
-    items and the held-out text types; count newly analysed words and the
-    effect on type/token coverage.
-
-    python cree_morphology/experiments/e28/e28_a1_a2.py
-"""
 from __future__ import annotations
 
 import collections

@@ -1,4 +1,3 @@
-"""Rescore the saved E28 tokenizers with the correct independent/lineage split."""
 from __future__ import annotations
 
 import collections

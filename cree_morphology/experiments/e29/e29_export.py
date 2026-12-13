@@ -1,24 +1,3 @@
-"""E29 results export: every model we test, in one place.
-
-    python cree_morphology/experiments/e29/e29_export.py [--key data/human_key/cree_splits_v1.csv]
-
-Writes five files under ``results/e29_export/``:
-
-1. ``e29_master_per_run.csv``   one row per (arm, seed)
-2. ``e29_master_summary.csv``   one row per model
-3. ``e29_segmentations.csv``    one column per model, beside the human key
-4. ``e29_boundary_f1.csv``      strict boundary P/R/F1 on the two key subsets
-5. ``README.md``                what is real, what is PENDING, what is a ruler
-
-Nothing here trains anything.  It reads the E28 artefacts that already exist
-(E28 LM runs, E28 tokenizer payloads, the FST ruler) and marks every cell that
-needs an E29 run as PENDING.  The FST and the human key are used **only to
-score**, never to train, tune or select.
-
-The A/B/C buckets are recomputed here from the training counts and then
-*asserted* against the sizes recorded in ``results/e28_buckets.json``
-(A 1,424 / B 4 / C 150), so this export cannot drift from the E28 definition.
-"""
 from __future__ import annotations
 
 import argparse
@@ -65,13 +44,7 @@ NA = "NA"
 
 # Key and buckets
 def load_key(path: Path):
-    """Plains words and the E27/E28 test/independent split, exactly as E28.
-
-    The split is taken from `eval_human_key_split.load_rows` / `word_is_lineage`
-    rather than re-derived: re-deriving it from a CSV read gives 49 or 55
-    independent words depending on how rows are grouped, while the published
-    definition gives 45.  The key file is a constant of E28; it is only scored.
-    """
+    """Plains words and the E27/E28 test/independent split, exactly as E28."""
     import cree_morphology.evaluation.eval_human_key_split as E
     primary, variants, groups = E.load_rows()
     words = sorted(primary)
@@ -107,11 +80,7 @@ def ending_counts(counts):
 
 
 def assign_bucket(word: str, counts, ending) -> tuple[str, str, str]:
-    """E28 rule, verbatim (raw counts, no FST, no key).
-
-    ending = longest suffix of length 2-6 whose *occurrence* count is >= 50,
-    else the last two characters; stem = word minus ending.
-    """
+    """E28 rule, verbatim (raw counts, no FST, no key)."""
     end = None
     for k in range(min(6, len(word) - 2), 1, -1):
         s = word[-k:]

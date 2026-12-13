@@ -1,22 +1,4 @@
-"""Score the FST and three dictionary-free segmenters against the human key.
-
-This is the first measurement that grades segmentation against splits printed by a
-human, not against the GiellaLT transducer's own analysis.
-
-Part (a) runs the FST on every Plains Cree word in the key. Words it cannot analyse
-are reported as coverage and, in the coverage-adjusted figure, as missed
-boundaries rather than silently dropped.
-
-Part (b) trains three dictionary-free segmenters on the plain training text only
-and scores them on the same words: a unigram-LM tokenizer, standard BPE with 1,000
-merges, and a random cut whose boundary rate comes from the unigram model.
-
-Boundary precision, recall and F1 are micro-averaged over words; 95% intervals are
-percentile bootstrap over words (2,000 resamples, seed 17). The sample is small, so
-the intervals are wide.
-
-    python cree_morphology/evaluation/eval_human_key.py
-"""
+"""Score the FST and three dictionary-free segmenters against the human key."""
 from __future__ import annotations
 
 import collections
@@ -199,9 +181,8 @@ def main() -> int:
     uni, logp = unigram_arm(primary, types)
     print("unigram-LM:", uni["metrics"])
 
-    # Boundary rate of the unigram model on the training types: the random
-    # baseline's cut probability.  It comes from the training text, never from
-    # the human key, so the baseline is not tuned on what it is scored against.
+    # Boundary rate on the training types is the random baseline's cut
+    # probability; it never touches the human key.
     sample = list(types)[:5000]
     cuts = sum(len(_viterbi(w, logp, 0.0, 10)) - 1 for w in sample)
     slots = sum(len(w) - 1 for w in sample)
@@ -280,9 +261,8 @@ def main() -> int:
             "matches_any": bool(parts) and "|".join(parts) in splits,
         })
 
-    # FST agreement by how many morphemes the human split has: claim B's buckets
-    # were assigned from FST segmentation, so this is the number that says how
-    # much of the partition a different key could move.
+    # FST agreement by the human split's morpheme count, i.e. how much of the
+    # partition a different key could move.
     by_count: dict[str, dict] = {}
     for k in (1, 2, 3, 4):
         words = [w for w, r in primary.items()

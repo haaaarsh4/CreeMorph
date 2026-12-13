@@ -1,17 +1,3 @@
-"""E29 tests: the gate that must pass before any grid run.
-
-These are the checks registered in `docs/PREREGISTRATION_E29.md` §14.  They are
-structural and behavioural, not model evaluations: a boundary that leaks a future
-character, a chunk that does not join back to its word, a predictor that receives
-no gradient, or a budget that drifts outside ±1% would each invalidate the
-headline before it is measured.
-
-    python -m unittest discover -s tests -v
-
-Every check is run on real held-out text except the BPE arms, whose unit streams
-are synthetic (any causal transformer over unit ids has the same invariance;
-what is being tested is the wiring, not the tokenizer's segmentation).
-"""
 from __future__ import annotations
 
 import json
@@ -60,7 +46,6 @@ def batch(sents=None, width=None):
 
 
 def position_nll(out, n_chars):
-    """Slot-level losses (B,C,S) -> per-position (B,T); entry p scores char p."""
     nll = out["char_nll"]
     starts, lens = out["starts"], out["lens"]
     b, c, s = nll.shape
@@ -74,7 +59,6 @@ def position_nll(out, n_chars):
 
 
 def nll_of(model, out, x):
-    """Per-position NLL, entry p scoring the character at position p."""
     if "starts" in out:
         return position_nll(out, x.shape[1])
     raw = out["char_nll"]                       # column j scores position j+1
@@ -183,7 +167,6 @@ class TestCausality(unittest.TestCase):
 
 
 class TestFutureLeakage(unittest.TestCase):
-    """Prereg §8a.  The grid does not launch unless this passes for every arm."""
 
     EXPECTED_FAIL = {"e29_topk"}
 
@@ -233,7 +216,6 @@ class TestFutureLeakage(unittest.TestCase):
                             f"nll_ok={detail[0]} cut_ok={detail[1]}")
 
     def test_registering_topk_failure_is_honest(self):
-        """The ablation must be labelled, not silently dropped."""
         ok_topk, _ = self._run("e29_topk")
         ok_primary, _ = self._run("e29_r5")
         self.assertTrue(ok_primary)
@@ -255,7 +237,6 @@ class TestShapesAndMasks(unittest.TestCase):
         self.assertEqual(int(out["char_mask"].sum()), int(rl.sum()))
 
     def test_decoder_never_reads_a_later_slot(self):
-        """Within a chunk, slot j's logits must not depend on characters after j."""
         model = M.build_arm("e29_r5", seed=0).eval()
         chars, wids, wlen, rl = batch(width=80)
         with torch.no_grad():
@@ -345,7 +326,6 @@ class TestDeterminismAndTraining(unittest.TestCase):
                            float(model.beta * (target - target) ** 2))
 
     def test_chunker_moves_towards_its_rate_target(self):
-        """A short optimisation must move the achieved rate towards the target."""
         model = M.build_arm("e29_r5", seed=0)
         chars, wids, wlen, rl = batch(width=320)
         target = max(0.0, 1 / model.r - model.forced_rate)

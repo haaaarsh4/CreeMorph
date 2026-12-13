@@ -1,16 +1,3 @@
-"""E31: read-only progress readout for the 210-run neural grid.
-
-    python cree_morphology/experiments/e31/e31_progress.py                  # one snapshot
-    python cree_morphology/experiments/e31/e31_progress.py --count          # finished runs, one integer
-    python cree_morphology/experiments/e31/e31_progress.py --stale-minutes 90
-
-Read-only: it opens `results/e31_run/*.json`, `/proc` and `nvidia-smi`,
-and never starts, stops, repairs or writes anything.  A run counts as finished
-only when its JSON parses and carries the identity the driver queued - the same
-rule the driver uses to decide what to skip - so a file truncated by a crash is
-reported as partial and never counted as a result.  Anything that cannot be
-measured prints PENDING instead of a guessed number.
-"""
 from __future__ import annotations
 
 import argparse
@@ -226,7 +213,6 @@ def main() -> int:
     procs = _procs()
     # The watchdog starts the driver as `flock ... python e31_program.py`, so one
     # driver appears as two processes: report the interpreter only, and say
-    # whether the single-copy lock wrapper is there.
     prog = [p for p in procs
             if any(c.endswith("cree_morphology/experiments/e31/e31_program.py") for c in p["cmd"])
             and _arg(p["cmd"], "--phase") == "neural"]

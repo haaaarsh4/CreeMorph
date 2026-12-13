@@ -1,23 +1,3 @@
-"""E29: run the frozen programme: tuning sweep, grid, Question B, low data.
-
-    python cree_morphology/experiments/e29/e29_program.py --gpus 1,2 --workers 1
-
-Every job is one ``cree_morphology/experiments/e29/e29_run.py`` invocation writing
-``results/e29_run/<arm>_s<seed>_<stream>[_lam<λ>].json``.  Existing files are
-skipped, so the programme is resumable: stop it, restart it, nothing is redone.
-
-Order (prereg §8-§10):
-1. **λ sweep** - ``e29_r5``, r = 5, seed 0, λ ∈ {0.01, 0.03, 0.1}, scored on the
-   dev carve-out only (bits/char).  The minimum is frozen into
-   ``results/e29_lambda.json`` and used for every chunk-arm job afterwards.
-2. **grid** - bpe, morfessor, e29_r5, char × seeds 0-9, stream ``grid``.
-3. **Question B** - bpe, morfessor, e29_r5 × seeds 0-9 × streams
-   ``recomb`` and ``stemhold`` (B1/B2 use the first, C2 the second).
-4. **low data** - bpe, morfessor, e29_r5, char × {100k, 300k, 1m} × seeds 0-2.
-
-The scaling block (20M/100M) is **not** in this list: it is gated on C1 passing
-in full at 2M (prereg §10) and cannot be launched before that is known.
-"""
 from __future__ import annotations
 
 import argparse

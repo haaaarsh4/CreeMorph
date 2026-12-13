@@ -1,24 +1,3 @@
-"""E31: fit the four new tokenizer payloads (and verify the frozen ones).
-
-    python cree_morphology/experiments/e31/e31_tokens.py --fit        # writes results/e31_tokenizers/*.json
-    python cree_morphology/experiments/e31/e31_tokens.py --verify     # refits `none` and compares to E30
-
-Nothing here reads the human key.  Every payload is fitted on
-`data/lm_train.jsonl`, the same text E28/E29/E30 fitted on, at exactly 1,024
-pieces.
-
-* ``morph_bpe``      BPE vocabulary learned with merges blocked at Morfessor
-                     boundaries (MorphBPE, Asgari et al., Findings ACL 2026),
-                     decoded with the same greedy decoder as every other arm so
-                     that the *constraint* is the only difference from `bpe`.
-* ``samds_no_slot``  SAMDS with one lexicon shared by every zone.
-* ``samds_no_mdl``   SAMDS with ``MDL_W = 0``.
-
-``--verify`` re-runs the E30 configuration and asserts the piece set equals the
-frozen ``results/e30_tokenizers/samds.json``.  That is the invariant that makes
-the two ablations meaningful: if the shared code path had drifted, the ablation
-would not be a one-switch change.
-"""
 from __future__ import annotations
 
 import argparse

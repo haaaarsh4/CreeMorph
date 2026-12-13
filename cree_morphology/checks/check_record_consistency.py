@@ -1,16 +1,4 @@
-"""Fail if the record contradicts the repaired evaluation.
-
-    python cree_morphology/checks/check_record_consistency.py
-
-Checks:
-  1. no number from `cree_morphology/checks/withdrawn_numbers.json` appears outside the
-     "## Corrections log (withdrawn results)" section;
-  2. the key table in section 6.2 only contains numbers present in
-     `results/e31_key_eval.json`;
-  3. the title's experiment range matches the highest recorded experiment and
-     includes E32 when E32 artefacts exist;
-  4. the corrections-log heading exists exactly once.
-"""
+"""Fail if the record contradicts the repaired evaluation."""
 from __future__ import annotations
 
 import json

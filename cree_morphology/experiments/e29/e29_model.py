@@ -1,35 +1,3 @@
-"""E29: the learned dynamic chunker and its character-decoder LM.
-
-Owner-built, dictionary-free.  Nothing here reads an FST, a lexicon or the human
-morpheme key: the models see characters and nothing else.  The FST and the key
-are used only for scoring in `e29_run.py` and `e29_splits.py`.
-
-The design in one paragraph.  A causal character encoder turns the 640-character
-window into per-position states ``h_t`` and a boundary logit ``s_t``.  Cuts are
-forced at word ends and *learned* at optional positions; a chunk's vector is the
-mean of the encoder states it covers, and a 4-block transformer reads those chunk
-vectors **shifted by one chunk**, so the context state ``c_k`` used to predict
-chunk k is built only from chunks before it.  A single-block character decoder
-then emits chunk k's characters from ``c_k`` plus the characters of chunk k
-already emitted.  The decision "cut after t" is taken *after* x_t has been
-scored, and it only ever affects later chunks - which is what makes the model
-strictly predictive rather than an autoencoder with a lookahead.
-
-Shapes are *not* duplicated from `cree_morphology/experiments/e29/e29_budget.py` by hand: this module imports
-the arm table and the decoder-width solver from it, so a budget table and a model
-cannot drift apart.  `tests/test_e29.py` re-checks the resulting counts against
-the recorded JSON anyway.
-
-Two implementation notes, both recorded before any run:
-
-* ``q_type`` for the MDL term uses a 4,096-bucket rolling-hash table rather than
-  a string-keyed dict.  Identical chunk strings always hash to the same bucket,
-  so this is a genuine (if collision-merged) type-frequency table, and it is
-  differentiable/vectorisable; the realised-chunk collision rate is reported.
-* ``q_char`` is a buffer updated by exponential moving average during training,
-  treated as a constant by autograd, so the only gradient path through ``L_code``
-  is the boundary distribution - as registered.
-"""
 from __future__ import annotations
 
 import math
@@ -181,12 +149,7 @@ def word_masks(word_id, row_len, t=None):
 
 
 def forced_cuts(word_end, optional, idx_in_word):
-    """Cuts that no arm may decline: every word end, and every 16th character.
-
-    The cap keeps a chunk inside the decoder's ``DEC_MAX`` slots, so no
-    character is ever dropped from the likelihood.  Cuts are counted; they are
-    not optional decisions and carry no bits.
-    """
+    """Cuts that no arm may decline: every word end, and every 16th character."""
     long_word = (idx_in_word % DEC_MAX == DEC_MAX - 1) & optional
     return word_end | long_word
 
@@ -202,19 +165,7 @@ def stride_cuts(optional, row_len, stride=4, intra_word_idx=None):
 
 
 def topk_cuts(sigma, optional, word_id, rate):
-    """Learned placement only: top-k positions of each word, k fixed by rate.
-
-    Deliberately leaky: the ranking uses sigma over the *whole* word, so a
-    boundary at t depends on characters after t.  Registered as the ablation
-    expected to fail the future-leakage test.
-
-    ``k = round(n_optional * rate)`` with ``rate`` the same optional-cut rate the
-    causal arm targets, so the two arms differ in *how* a position is chosen and
-    not in how many are chosen.  (The prereg's first draft wrote
-    ``round(len/r) - 1``, which places zero optional cuts in any word shorter
-    than r and degenerates to whole-word units at r=5; that was found by the
-    leakage test before any run and replaced by the rate-matched form.)
-    """
+    """Learned placement only: top-k positions of each word, k fixed by rate."""
     cut = torch.zeros_like(optional)
     n_words = int(word_id.max()) + 1 if word_id.numel() else 0
     for w in range(n_words):
@@ -238,12 +189,7 @@ def topk_cuts(sigma, optional, word_id, rate):
 
 
 def assemble(cut, row_len):
-    """Cut mask -> chunk ids, chunk lengths, chunk start positions.
-
-    ``cut[b,t]`` means "a chunk ends at t".  Every row's last position ends a
-    chunk.  Returns ``chunk_id`` (B,T) with -1 outside the row, ``lens`` (B,C)
-    and ``starts`` (B,C), C = max chunks in the batch.
-    """
+    """Cut mask -> chunk ids, chunk lengths, chunk start positions."""
     b, t = cut.shape
     ar = torch.arange(t, device=cut.device)
     inside = ar[None, :] < row_len[:, None]
@@ -266,12 +212,7 @@ def assemble(cut, row_len):
 
 
 def chunk_matrix(chars, chunk_id, lens, starts):
-    """Slot tensors for the batched char decoder.
-
-    Slot j of chunk k holds the chunk's j-th character; slot ``lens`` holds
-    ``<end>``.  The *input* character of slot j is the previous character, so
-    slot 0 sees no character (a zero vector) - never its own target.
-    """
+    """Slot tensors for the batched char decoder."""
     b, t = chars.shape
     c = lens.shape[1]
     slots = DEC_MAX + 1
@@ -293,13 +234,7 @@ def chunk_matrix(chars, chunk_id, lens, starts):
 
 
 def pool_chunks(h, sigma, chunk_id, lens, straight_through=True):
-    """Mean encoder state per chunk, with the straight-through weight.
-
-    The pooling weight of position t is ``1 + sigma_t - sigma_t.detach()``: value
-    exactly 1 (so the mean is the true mean), gradient ``d/d sigma_t`` flowing to
-    the boundary head.  With ``straight_through=False`` sigma is detached (the
-    `e29_frozen` / `stride4` path).
-    """
+    """Mean encoder state per chunk, with the straight-through weight."""
     b, t, e = h.shape
     c = lens.shape[1]
     inside = chunk_id >= 0
@@ -320,13 +255,7 @@ def pool_chunks(h, sigma, chunk_id, lens, straight_through=True):
 
 # MDL code table
 class ChunkCodeTable:
-    """4,096-bucket rolling-hash type table plus a character unigram.
-
-    ``q(c) = 0.7 * q_type(c) + 0.3 * q_char(c)``; both are EMA estimates from the
-    training stream only.  ``q_type`` is bucket-count based (identical strings
-    hash identically), ``q_char`` is a product of smoothed character
-    probabilities.
-    """
+    """4,096-bucket rolling-hash type table plus a character unigram."""
 
     def __init__(self, device=None):
         self.device = device
@@ -379,13 +308,7 @@ class ChunkCodeTable:
 
 
 def code_log_z(char_rows, sigma_rows, log_q, valid_rows):
-    """log Z of the segmentation DP, as an (n, w+1) matrix.
-
-    ``log_z[i, e]`` depends only on positions ``< e``, so a batch padded to a
-    common width is exact at every word's **own** length: reading column
-    ``lens[i]`` gives that word's free energy and never touches the padding.
-    This is what lets the code term be one batched DP instead of one per word.
-    """
+    """log Z of the segmentation DP, as an (n, w+1) matrix."""
     n, w = char_rows.shape
     dev = char_rows.device
     log_z = torch.zeros((n, w + 1), device=dev)
@@ -406,14 +329,7 @@ def code_log_z(char_rows, sigma_rows, log_q, valid_rows):
 
 
 def code_free_energy(char_rows, sigma_rows, log_q, valid_rows, max_len=40):
-    """-log Z over segmentations of each word, in log space.
-
-    ``Z = sum over segmentations of P(cuts) * prod_chunks q(chunk)``.  Because
-    ``q <= 1`` and the cut probabilities sum to 1 over segmentations, ``-log Z``
-    is a non-negative free energy; when the boundary distribution is confident it
-    collapses to the realised two-part code length.  Gradient flows through
-    ``sigma`` only (``log_q`` is treated as a constant).
-    """
+    """-log Z over segmentations of each word, in log space."""
     n, w = char_rows.shape
     neg = torch.full((n,), -1e30, device=char_rows.device)
     log_z = torch.zeros((n, w + 1), device=char_rows.device)
@@ -534,13 +450,7 @@ class ChunkLM(nn.Module):
                 "capped": self._capped}
 
     def _cap_cuts(self, cut, sigma, optional, word_end):
-        """Drop the weakest optional cuts so no row exceeds the unit context.
-
-        A run whose rate control fails can otherwise exceed ``unit_ctx`` and
-        crash the position embedding.  Capping keeps the run alive and is
-        reported through ``capped`` in the forward output; it never silently
-        changes a run that stays inside the context.
-        """
+        """Drop the weakest optional cuts so no row exceeds the unit context."""
         cap = self.stack.pos.num_embeddings
         for i in range(cut.shape[0]):
             n_forced = int(word_end[i].sum())
@@ -563,7 +473,6 @@ class ChunkLM(nn.Module):
         flat_w = word_id.reshape(-1)
         # Padding carries word id 0, which is a real id, so `word_id >= 0` is
         # not enough: without the row-length mask every padded column joins the
-        # batch's first word and the DP sees one 3,924-character word.
         inside = (torch.arange(chars.shape[1], device=dev)[None, :]
                   < row_len[:, None]).reshape(-1)
         ok = (flat_w >= 0) & inside
@@ -594,8 +503,6 @@ class ChunkLM(nn.Module):
 
         # One batched DP, read at each word's own length. Padding to a common
         # width never contaminates a column at or below that word's length, so
-        # this is exact, and it is one call instead of one per word (the
-        # per-word DP dominated both the forward and the backward pass).
         log_z = code_log_z(rows, sig, self._span_logq(rows, valid), valid)
         ar = torch.arange(n_words, device=dev)
         lengths = lens.clamp(min=0, max=rows.shape[1])
@@ -780,13 +687,7 @@ def build_arm(name, seed=None):
 
 @torch.no_grad()
 def segment_words(model, words, tau=None, batch_size=4096):
-    """Segment words with no future lookahead.  Returns list of chunk lists.
-
-    Only the character encoder is run: a chunk boundary depends on characters
-    alone, never on the LM, so this is the true segmentation path as well as a
-    cheap one.  Each word is its own row, so nothing from another word can
-    influence its cuts.
-    """
+    """Segment words with no future lookahead.  Returns list of chunk lists."""
     if not words:
         return []
     model.eval()

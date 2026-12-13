@@ -1,18 +1,3 @@
-"""E29: KN-style n-gram baselines over BPE units and over whole words.
-
-    python cree_morphology/experiments/e29/e29_ngram.py --kind units --stream grid --out results/e29_run
-    python cree_morphology/experiments/e29/e29_ngram.py --kind words --stream recomb
-
-These are **deterministic** models: one fit, no seed, no epoch.  They are added
-systems (the frozen grid left them `PENDING` with no implementation), so they are
-reported as single-fit point estimates with an item-level bootstrap, never with a
-seed-level t-test.  The writer emits the same endpoint fields as `e29_run.py`, so
-`cree_morphology/experiments/e29/e29_report.py` reads them without a special case.
-
-`units` scores every BPE piece of a word (the same 1,028-unit vocabulary the
-`bpe` arm uses); `words` scores whole words.  Boundary precision/recall is the
-tokenizer's own segmentation, since an n-gram does not segment.
-"""
 from __future__ import annotations
 
 import argparse
@@ -55,12 +40,7 @@ def word_fit(sents, order=None):
 
 
 def select_order(kind: str, sents, dev) -> tuple[int, dict]:
-    """Choose the n-gram order on the **dev carve-out only**, never on test.
-
-    Order is a hyper-parameter like λ: it is chosen on data the grid stream has
-    already excluded, and the choice is written to
-    ``results/e29_ngram_order.json`` so every stream uses the same order.
-    """
+    """Choose the n-gram order on the **dev carve-out only**, never on test."""
     cache = ROOT / "results" / "e29_ngram_order.json"
     if cache.exists():
         saved = json.loads(cache.read_text(encoding="utf-8"))

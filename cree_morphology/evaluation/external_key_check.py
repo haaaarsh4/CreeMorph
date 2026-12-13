@@ -1,24 +1,4 @@
-"""E25: can an external human-curated Plains Cree dataset act as an answer key?
-
-The study grades boundary F1 against the GiellaLT transducer, which is a reference
-implementation rather than independently validated human ground truth. This script
-asks whether a public dataset not produced by that transducer overlaps the
-benchmark and carries segmentation.
-
-UniMorph's `cre` dataset is the only public candidate. It is openly licensed and
-not redistributed here; download it to `data/external/unimorph_cre.tsv` from
-https://github.com/unimorph/cre, then run:
-
-    python cree_morphology/evaluation/external_key_check.py
-    python cree_morphology/evaluation/external_key_check.py --unimorph /tmp/unimorph_cre/cre
-
-UniMorph stores lemma, surface form and features but no boundaries, so it cannot
-grade a segmentation. It can show whether the benchmark overlaps it, whether the
-forms are accepted by our analyser, and whether the lemmas agree, which is enough
-to establish that it cannot replace the current key.
-
-Writes `results/external_key_check.json`.
-"""
+"""E25: can an external human-curated Plains Cree dataset act as an answer key?"""
 from __future__ import annotations
 
 import argparse
@@ -37,9 +17,8 @@ UNIMORPH_CITATION = (
     "UniMorph; see Batsuren et al. (2022), UniMorph 4.0."
 )
 
-# The generator/analyser write long vowels with a macron in the transducer's
-# internal orthography and the corpus uses circumflex. The released gold applies
-# the same one-to-one fold, so it is applied here too.
+# The transducer writes macrons and the corpus uses circumflex; the fold is one
+# character to one, so boundary offsets stay valid.
 FOLD = str.maketrans({"ā": "â", "ē": "ê", "ī": "î", "ō": "ô", "ū": "û"})
 
 

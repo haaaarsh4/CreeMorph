@@ -1,13 +1,4 @@
-"""Dictionary consistency check for the Plains Cree rows of the human key.
-
-itwêwina is the ALTLab dictionary built on the GiellaLT transducer, so it is
-FST-lineage.  This script only records whether a form is listed there; it is a
-consistency check, never independent evidence for a split.
-
-    python cree_morphology/checks/check_itwewina.py [--limit N]
-
-Writes data/human_key/audit/itwewina_check.json (cached; reruns reuse hits).
-"""
+"""Dictionary consistency check for the Plains Cree rows of the human key."""
 from __future__ import annotations
 
 import argparse

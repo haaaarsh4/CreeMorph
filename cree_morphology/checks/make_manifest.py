@@ -1,13 +1,4 @@
-"""Write SHA-256 hashes of every text artifact, so a rerun can be checked.
-
-Covers the README and release files, all code and tests, the data files, the FST
-binaries, the released gold dataset, the derived corpora, all documents, the
-drivers and every result file except the manifest itself. Binary model checkpoints
-are excluded: they are large, and their reproducibility is stated in the report
-rather than hashed.
-
-    python cree_morphology/checks/make_manifest.py
-"""
+"""Write SHA-256 hashes of every text artifact, so a rerun can be checked."""
 from __future__ import annotations
 
 import hashlib

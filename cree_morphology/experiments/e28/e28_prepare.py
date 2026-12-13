@@ -1,10 +1,3 @@
-"""Cache one arm's word -> pieces map for every word the LM will see.
-
-    python cree_morphology/experiments/e28/e28_prepare.py --arm bpe
-
-The cache removes repeated Viterbi/DP work from the 10-seed LM runs; it does
-not change any segmentation.  B4 still samples per occurrence at training time.
-"""
 from __future__ import annotations
 
 import argparse

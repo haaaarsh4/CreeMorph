@@ -1,12 +1,3 @@
-"""Generate the key table from the one harness output and insert it in the report.
-
-    python cree_morphology/experiments/e31/e31_key_table.py --write
-
-Reads `results/e31_key_eval.json` only.  Writes `docs/E31_KEY_TABLE.md` and,
-with `--write`, replaces the E31 report's old segmentation section with the
-generated one, between the `<!-- KEY_TABLE:START -->` markers.  No number is
-typed by hand.
-"""
 from __future__ import annotations
 
 import json

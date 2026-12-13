@@ -1,14 +1,3 @@
-"""E31: driver for the neural block.
-
-    python cree_morphology/experiments/e31/e31_program.py --phase neural --gpus 0,2 --per-gpu 3
-
-The design is the prereg's, not this file's: 7 tuned tokenizer arms x 10 seeds x
-3 streams.  The two ablation arms are Block K only and are not run here.  Every
-job is one `e31_neural.py` call writing
-`results/e31_run/<arm>_s<seed>_<stream>_ep<E>.json`; existing files are skipped,
-so the grid is resumable.  The epoch count is read from the frozen
-preregistration, never from a default in this file.
-"""
 from __future__ import annotations
 
 import argparse
@@ -63,12 +52,7 @@ def path_of(j: dict) -> Path:
 
 
 def finished(j: dict) -> bool:
-    """A run is done only if its JSON parses and carries its own identity.
-
-    A worker killed mid-write could leave a truncated file; treating that as
-    done would silently drop a run from the grid, so anything unreadable or
-    mislabelled is queued again (the worker replaces the file atomically).
-    """
+    """A run is done only if its JSON parses and carries its own identity."""
     try:
         rec = json.loads(path_of(j).read_text(encoding="utf-8"))
     except (OSError, ValueError):

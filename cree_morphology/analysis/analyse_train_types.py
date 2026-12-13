@@ -1,21 +1,4 @@
-"""Analyse every training word type with the FST and cache the result.
-
-This is the input for two later steps, and it answers a question the archive never
-measured: what share of the *training* vocabulary the standard analyser recognises?
-
-Writes `results/train_type_gold.jsonl.gz`:
-
-    {"word": ..., "count": ..., "analysis": ..., "lemma": ..., "segmented": ...}
-
-Only accepted analyses are written; the file is a cache, not a filter. A word's
-absence from it means "the standard analyser did not verify it".
-
-The transducer is thread-unsafe, so work is split across processes, each of which
-loads its own copy. Results are merged in the original frequency order, so the
-output is deterministic regardless of worker count.
-
-    python cree_morphology/analysis/analyse_train_types.py --workers 8
-"""
+"""Analyse every training word type with the FST and cache the result."""
 from __future__ import annotations
 
 import argparse
