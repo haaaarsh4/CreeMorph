@@ -1,0 +1,303 @@
+@prefix crm: <https://haaaarsh4.github.io/cree-morphology-research/ontology#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# SHACL 1.0 shapes for the released knowledge graph.
+# These are structural and epistemic constraints, not a linguistic theory.
+# Run `python3 cree_morphology/ontology/validate.py --shacl` after installing
+# pyshacl; the pure-stdlib validator enforces the same core constraints.
+
+crm:WordFormShape
+    a sh:NodeShape ;
+    sh:targetClass crm:WordForm ;
+    rdfs:comment "A word form has exactly one surface string and one dialect, is in at least one dataset, and has at least one evidence record."@en ;
+    sh:property [
+        sh:path crm:hasSurfaceString ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node crm:SurfaceStringShape ;
+        sh:message "WordForm must have exactly one crm:hasSurfaceString."@en
+    ] ;
+    sh:property [
+        sh:path crm:hasDialect ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "WordForm must have exactly one dialect IRI."@en
+    ] ;
+    sh:property [
+        sh:path crm:inDataset ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "WordForm must name at least one dataset."@en
+    ] ;
+    sh:property [
+        sh:path crm:hasEvidence ;
+        sh:minCount 1 ;
+        sh:node crm:EvidenceShape ;
+        sh:message "WordForm must have at least one EvidenceRecord."@en
+    ] ;
+    sh:property [
+        sh:path crm:hasSegmentation ;
+        sh:minCount 1 ;
+        sh:node crm:SegmentationShape ;
+        sh:message "A released WordForm must have at least one segmentation."@en
+    ] .
+
+crm:SurfaceStringShape
+    a sh:NodeShape ;
+    sh:targetClass crm:SurfaceString ;
+    sh:property [
+        sh:path crm:writtenRep ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+        sh:message "SurfaceString must carry exactly one string writtenRep, optionally language-tagged."@en
+    ] ;
+    sh:property [
+        sh:path crm:hasOrthography ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "SurfaceString must name exactly one orthography."@en
+    ] .
+
+crm:SegmentationShape
+    a sh:NodeShape ;
+    sh:targetClass crm:Segmentation ;
+    sh:property [
+        sh:path crm:segments ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "Segmentation must divide exactly one WordForm."@en
+    ] ;
+    sh:property [
+        sh:path crm:containsComponent ;
+        sh:minCount 1 ;
+        sh:node crm:ComponentShape ;
+        sh:message "Segmentation must contain at least one component."@en
+    ] ;
+    sh:property [
+        sh:path crm:hasEvidence ;
+        sh:minCount 1 ;
+        sh:node crm:EvidenceShape ;
+        sh:message "Segmentation must cite at least one evidence record."@en
+    ] ;
+    sh:property [
+        sh:path crm:hasMethod ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Segmentation must name exactly one analysis method."@en
+    ] ;
+    sh:property [
+        sh:path crm:usedDataset ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Segmentation must name exactly one dataset."@en
+    ] .
+
+crm:ComponentShape
+    a sh:NodeShape ;
+    sh:targetClass crm:SegmentationComponent ;
+    sh:property [
+        sh:path crm:hasSurfaceString ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node crm:SurfaceStringShape ;
+        sh:message "Component must have exactly one SurfaceString."@en
+    ] ;
+    sh:property [
+        sh:path crm:componentIndex ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:message "Component must have one non-negative integer index."@en
+    ] ;
+    sh:property [
+        sh:path crm:startOffset ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:message "Component must have a start offset."@en
+    ] ;
+    sh:property [
+        sh:path crm:endOffset ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:message "Component must have an end offset."@en
+    ] ;
+    sh:property [
+        sh:path crm:componentOf ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "Component must belong to exactly one Segmentation."@en
+    ] ;
+    sh:property [
+        sh:path crm:componentSurface ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "Component must point to exactly one inventory surface."@en
+    ] ;
+    sh:property [
+        sh:path crm:surfacePosition ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Component must record its observed surface position."@en
+    ] .
+
+crm:CandidateShape
+    a sh:NodeShape ;
+    sh:targetClass crm:CandidateMorpheme ;
+    sh:property [
+        sh:path crm:hasSurfaceString ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node crm:SurfaceStringShape ;
+        sh:message "Candidate must have exactly one SurfaceString."@en
+    ] ;
+    sh:property [
+        sh:path crm:candidateStatus ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Candidate must carry its review status."@en
+    ] ;
+    sh:property [
+        sh:path crm:candidateBasis ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Candidate must state the deterministic basis for the hypothesis."@en
+    ] ;
+    sh:property [
+        sh:path crm:basedOnSurface ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "Candidate must point to the observed MorphemeSurface it is about."@en
+    ] ;
+    sh:not [
+        a sh:NodeShape ;
+        sh:class crm:ValidatedMorpheme ;
+        sh:message "A candidate cannot simultaneously be typed as a validated morpheme."@en
+    ] .
+
+crm:EvidenceShape
+    a sh:NodeShape ;
+    sh:targetClass crm:EvidenceRecord ;
+    sh:property [
+        sh:path crm:evidenceStatus ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "EvidenceRecord must have exactly one evidence status."@en
+    ] ;
+    sh:property [
+        sh:path crm:producedBy ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "EvidenceRecord must name exactly one producing method."@en
+    ] ;
+    sh:property [
+        sh:path crm:usedDataset ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "EvidenceRecord must name exactly one dataset."@en
+    ] ;
+    sh:property [
+        sh:path crm:derivedFrom ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "EvidenceRecord must be traceable to a source document, dataset, or experiment."@en
+    ] .
+
+crm:HumanKeyRowShape
+    a sh:NodeShape ;
+    sh:targetClass crm:HumanKeyRow ;
+    sh:property [
+        sh:path crm:hasAuditStatus ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "HumanKeyRow must retain its audit status."@en
+    ] ;
+    sh:property [
+        sh:path crm:hasSourceDocument ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "HumanKeyRow must name exactly one source document."@en
+    ] ;
+    sh:property [
+        sh:path crm:hasDialect ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "HumanKeyRow must state its dialect."@en
+    ] ;
+    sh:property [
+        sh:path crm:splitType ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "HumanKeyRow must preserve its split type."@en
+    ] ;
+    sh:property [
+        sh:path crm:lineage ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "HumanKeyRow must preserve its source lineage."@en
+    ] .
+
+crm:ValidatedMorphemeShape
+    a sh:NodeShape ;
+    sh:targetClass crm:ValidatedMorpheme ;
+    sh:property [
+        sh:path crm:validatedBy ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "ValidatedMorpheme must cite an independent validation record."@en
+    ] ;
+    sh:property [
+        sh:path crm:hasMorphologicalRole ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "ValidatedMorpheme must state its source-supported morphological role."@en
+    ] .
+
+crm:MorphemeSurfaceShape
+    a sh:NodeShape ;
+    sh:targetClass crm:MorphemeSurface ;
+    sh:property [
+        sh:path crm:hasSurfaceString ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node crm:SurfaceStringShape ;
+        sh:message "MorphemeSurface must have exactly one SurfaceString."@en
+    ] ;
+    sh:property [
+        sh:path crm:surfaceFrequency ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:message "MorphemeSurface must carry its training token frequency."@en
+    ] .
+
+crm:SurfaceClusterShape
+    a sh:NodeShape ;
+    sh:targetClass crm:SurfaceCluster ;
+    sh:property [
+        sh:path crm:clusterStatus ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "SurfaceCluster must preserve the experiment's verdict."@en
+    ] .

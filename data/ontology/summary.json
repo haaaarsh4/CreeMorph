@@ -1,0 +1,658 @@
+{
+  "version": "1.0.0",
+  "built": "2026-12-07",
+  "scope": "released benchmark + human key + FST inventory + aggregate training attestations",
+  "include_training_word_nodes": false,
+  "counts": {
+    "jsonld_nodes": 31543,
+    "jsonld_edges": 253768,
+    "benchmark_words": 1578,
+    "benchmark_rows": 1578,
+    "human_key_rows": 903,
+    "human_key_plains_rows": 469,
+    "human_key_woods_rows": 432,
+    "human_key_swampy_rows": 2,
+    "human_key_plains_words": 462,
+    "gold_train_types": 23568,
+    "inventory_surfaces": 7559,
+    "candidate_morphemes": 4105,
+    "validated_morphemes": 0,
+    "training_word_nodes": 0,
+    "surface_clusters": 10
+  },
+  "composition": {
+    "monomorphemic": 395,
+    "both_known": 731,
+    "suffix_only": 437,
+    "stem_only": 15,
+    "neither": 0
+  },
+  "composition_expected": {
+    "monomorphemic": 395,
+    "both_known": 731,
+    "suffix_only": 437,
+    "stem_only": 15,
+    "neither": 0
+  },
+  "benchmark_surface_overlap": {
+    "benchmark_morph_surfaces": 1442,
+    "seen_in_training_inventory": 695,
+    "unseen_in_training_inventory": 747
+  },
+  "graph_analysis": {
+    "bipartite_components": 436,
+    "largest_component_nodes": 2920,
+    "median_component_nodes": 2.0,
+    "isolated_words": 0,
+    "surfaces_with_multiple_positions": 179,
+    "top_shared_surfaces": [
+      {
+        "surface": "ê-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/2fee72b52b7b496a",
+        "degree": 435,
+        "type_frequency": 3237,
+        "surface_frequency": 6971
+      },
+      {
+        "surface": "kî-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/7f0e8fe695bce38f",
+        "degree": 326,
+        "type_frequency": 903,
+        "surface_frequency": 1158
+      },
+      {
+        "surface": "w",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/60063c0386467a4f",
+        "degree": 224,
+        "type_frequency": 1392,
+        "surface_frequency": 8667
+      },
+      {
+        "surface": "ni",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/8f8a6b6c21c0b26b",
+        "degree": 138,
+        "type_frequency": 1233,
+        "surface_frequency": 2964
+      },
+      {
+        "surface": "pê-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/cff577027cdcb18a",
+        "degree": 136,
+        "type_frequency": 393,
+        "surface_frequency": 525
+      },
+      {
+        "surface": "t",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/0e2a0867e7d6682c",
+        "degree": 121,
+        "type_frequency": 1016,
+        "surface_frequency": 2343
+      },
+      {
+        "surface": "êw",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/638d09bbbbe4d3e9",
+        "degree": 105,
+        "type_frequency": 630,
+        "surface_frequency": 6693
+      },
+      {
+        "surface": "ki",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/851d1c39f8a36ce6",
+        "degree": 97,
+        "type_frequency": 1443,
+        "surface_frequency": 3368
+      },
+      {
+        "surface": "n",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/d795eec37009565a",
+        "degree": 82,
+        "type_frequency": 789,
+        "surface_frequency": 1501
+      },
+      {
+        "surface": "kâ-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/eed63bb130c50705",
+        "degree": 58,
+        "type_frequency": 1363,
+        "surface_frequency": 2269
+      },
+      {
+        "surface": "ka-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/cbd232e89297a2ca",
+        "degree": 55,
+        "type_frequency": 1370,
+        "surface_frequency": 2107
+      },
+      {
+        "surface": "wî-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/422f1ec86d99098b",
+        "degree": 55,
+        "type_frequency": 489,
+        "surface_frequency": 662
+      },
+      {
+        "surface": "a",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/85b34b5318e3ee5e",
+        "degree": 51,
+        "type_frequency": 1620,
+        "surface_frequency": 19657
+      },
+      {
+        "surface": "ak",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/63cab4c90848931f",
+        "degree": 51,
+        "type_frequency": 564,
+        "surface_frequency": 6977
+      },
+      {
+        "surface": "m",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/6ae78e370a741519",
+        "degree": 50,
+        "type_frequency": 520,
+        "surface_frequency": 2598
+      },
+      {
+        "surface": "cik",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/2491b1d9dbfcc111",
+        "degree": 49,
+        "type_frequency": 622,
+        "surface_frequency": 1229
+      },
+      {
+        "surface": "isi-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/19a1164bc085bd12",
+        "degree": 49,
+        "type_frequency": 255,
+        "surface_frequency": 273
+      },
+      {
+        "surface": "wâpam",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/b7dbb311ea61ab97",
+        "degree": 44,
+        "type_frequency": 169,
+        "surface_frequency": 782
+      },
+      {
+        "surface": "hk",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/936a2f6b45c1b648",
+        "degree": 38,
+        "type_frequency": 547,
+        "surface_frequency": 2001
+      },
+      {
+        "surface": "k",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/3b25bc813233be1d",
+        "degree": 37,
+        "type_frequency": 625,
+        "surface_frequency": 1703
+      },
+      {
+        "surface": "yân",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/dffe5101ad531836",
+        "degree": 37,
+        "type_frequency": 201,
+        "surface_frequency": 263
+      },
+      {
+        "surface": "it",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/fd125780c11c138f",
+        "degree": 26,
+        "type_frequency": 187,
+        "surface_frequency": 3405
+      },
+      {
+        "surface": "misi-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/47e75acd502bb2c3",
+        "degree": 26,
+        "type_frequency": 21,
+        "surface_frequency": 23
+      },
+      {
+        "surface": "ta-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/217cc202d7027864",
+        "degree": 25,
+        "type_frequency": 985,
+        "surface_frequency": 1329
+      },
+      {
+        "surface": "ât",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/19864b83cce1f3de",
+        "degree": 24,
+        "type_frequency": 486,
+        "surface_frequency": 1088
+      },
+      {
+        "surface": "ati-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/7d11255e1dc15b75",
+        "degree": 22,
+        "type_frequency": 183,
+        "surface_frequency": 254
+      },
+      {
+        "surface": "nipahi-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/5377fb96d6ad5535",
+        "degree": 22,
+        "type_frequency": 1,
+        "surface_frequency": 1
+      },
+      {
+        "surface": "mâh-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/44a3a6ccfa92c7d5",
+        "degree": 21,
+        "type_frequency": 41,
+        "surface_frequency": 51
+      },
+      {
+        "surface": "mîci",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/44ec16fdde4550bb",
+        "degree": 21,
+        "type_frequency": 46,
+        "surface_frequency": 114
+      },
+      {
+        "surface": "o",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/a912d5054a7c6b66",
+        "degree": 21,
+        "type_frequency": 356,
+        "surface_frequency": 1370
+      },
+      {
+        "surface": "âw",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/4de15d719384aaac",
+        "degree": 21,
+        "type_frequency": 478,
+        "surface_frequency": 1427
+      },
+      {
+        "surface": "nit",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/e8a522653f814151",
+        "degree": 20,
+        "type_frequency": 120,
+        "surface_frequency": 208
+      },
+      {
+        "surface": "wak",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/a1a216d5a4ce3f92",
+        "degree": 20,
+        "type_frequency": 814,
+        "surface_frequency": 3453
+      },
+      {
+        "surface": "maskisin",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/6fb921d3e92535d5",
+        "degree": 19,
+        "type_frequency": 10,
+        "surface_frequency": 85
+      },
+      {
+        "surface": "nitawi-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/3279ee90c713ed28",
+        "degree": 19,
+        "type_frequency": 151,
+        "surface_frequency": 187
+      },
+      {
+        "surface": "nân",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/16c4068a450ab420",
+        "degree": 19,
+        "type_frequency": 102,
+        "surface_frequency": 126
+      },
+      {
+        "surface": "ohci-",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/bcde4d9966e6ef4b",
+        "degree": 18,
+        "type_frequency": 66,
+        "surface_frequency": 69
+      },
+      {
+        "surface": "mow",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/b9f8d1ce40060cb1",
+        "degree": 17,
+        "type_frequency": 25,
+        "surface_frequency": 113
+      },
+      {
+        "surface": "yâhk",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/fe22b28c58cb0330",
+        "degree": 17,
+        "type_frequency": 66,
+        "surface_frequency": 76
+      },
+      {
+        "surface": "iwâw",
+        "id": "https://haaaarsh4.github.io/cree-morphology-research/kg/surface/aefbf8a611d6e7a0",
+        "degree": 16,
+        "type_frequency": 177,
+        "surface_frequency": 668
+      }
+    ],
+    "top_cooccurrences": []
+  },
+  "evidence": {
+    "ledger": [
+      {
+        "method": "GiellaLT analyser-crk",
+        "status": "analyser-derived",
+        "dataset": "FST-validated held-out benchmark",
+        "records": 1578
+      },
+      {
+        "method": "Human printed split",
+        "status": "human-attested",
+        "dataset": "Human-authored printed-splitting key (v2)",
+        "records": 884
+      },
+      {
+        "method": "Human printed split",
+        "status": "rejected",
+        "dataset": "Human-authored printed-splitting key (v2)",
+        "records": 12
+      },
+      {
+        "method": "Human printed split",
+        "status": "contested",
+        "dataset": "Human-authored printed-splitting key (v2)",
+        "records": 7
+      }
+    ],
+    "by_status": {
+      "analyser-derived": 1578,
+      "human-attested": 884,
+      "rejected": 12,
+      "contested": 7
+    },
+    "by_method": {
+      "GiellaLT analyser-crk": 1578,
+      "Human printed split": 903
+    }
+  },
+  "human_key": {
+    "by_dialect": {
+      "Plains Cree": 469,
+      "Swampy Cree": 2,
+      "Woods Cree": 432
+    },
+    "by_audit_status": {
+      "unsupported_split": 3,
+      "verified_exact": 822,
+      "reconstructed_from_table": 3,
+      "citation_corrected": 53,
+      "corrected": 6,
+      "unverified": 3,
+      "starred_ungrammatical": 1,
+      "not_cree": 11,
+      "duplicate": 1
+    },
+    "by_source": {
+      "OKIMASIS_TEXT": 324,
+      "OKIMASIS_WORKBOOK": 22,
+      "SCHMIRLER2020": 15,
+      "MEETCREE1981": 45,
+      "HARRIGAN2017": 67,
+      "OXFORD2019": 10,
+      "ARPPE2019": 9,
+      "SNOEK2014": 1,
+      "DACANAY2024": 432
+    },
+    "by_confidence": {
+      "high": 780,
+      "conflict": 120,
+      "medium": 3
+    },
+    "by_lineage": {
+      "fst_team": 417,
+      "independent": 486
+    }
+  },
+  "sources": [
+    {
+      "id": "OKIMASIS_TEXT",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/c8d049f276dfb973",
+      "label": "Okimāsis, Cree: Language of the Plains (textbook)",
+      "url": "https://ctl.uregina.ca/assets/creelanguageoftheplainstextbook.pdf",
+      "licence": "CC BY-NC-ND 4.0 (stated on the workbook copyright page)",
+      "note": "324 key rows; printed paradigms, examples and preverb hyphenation."
+    },
+    {
+      "id": "OKIMASIS_WORKBOOK",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/ce1f7d7461c8cf83",
+      "label": "Okimāsis, Cree: Language of the Plains (workbook)",
+      "url": "https://ctl.uregina.ca/assets/creelanguageoftheplainsworkbook.pdf",
+      "licence": "CC BY-NC-ND 4.0",
+      "note": "22 key rows; drill sentences with hyphenated preverbs."
+    },
+    {
+      "id": "SCHMIRLER2020",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/1dd9ab29e69cdbfd",
+      "label": "Schmirler, Harrigan, Arppe & Wolvengrey 2020, Plains Cree Verbal Derivational Morphology",
+      "url": "https://altlab.ualberta.ca/wp-content/uploads/2020/01/PAC48_Schmirler_et_al.pdf",
+      "licence": "© the authors; PDF publicly posted, no open licence stated",
+      "note": "15 key rows."
+    },
+    {
+      "id": "SNOEK2014",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/3ee3ffe5aac88643",
+      "label": "Snoek et al. 2014, Modeling the Noun Morphology of Plains Cree",
+      "url": "https://aclanthology.org/W14-2205.pdf",
+      "licence": "ACL Anthology, freely readable; no open licence stated",
+      "note": "1 key row."
+    },
+    {
+      "id": "HARRIGAN2017",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/30e5ef9ecc19b522",
+      "label": "Harrigan, Schmirler, Arppe et al. 2017, Learning from the computational modelling of the Plains Cree verb",
+      "url": "https://doi.org/10.1007/s11525-017-9315-x",
+      "licence": "© Springer; subscription article",
+      "note": "67 key rows."
+    },
+    {
+      "id": "ARPPE2019",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/ebd9f0a160d25ac8",
+      "label": "Arppe, Schmirler, Harrigan & Wolvengrey 2019, A Morphosyntactically Tagged Corpus for Plains Cree",
+      "url": "https://altlab.ualberta.ca/wp-content/uploads/2019/05/Arppe_et_al_PAC49.pdf",
+      "licence": "© the authors; PDF publicly posted, no open licence stated",
+      "note": "9 key rows; the paper's gold standard is FST-derived."
+    },
+    {
+      "id": "DACANAY2024",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/245ab19d510a9dd5",
+      "label": "Dacanay 2024, Woods Cree (nîhithawîwin): A Grammatical Description and Computational Modelling",
+      "url": "https://era.library.ualberta.ca/items/6dfa8f9c-5ccb-4c4f-a84c-4719a11bb949",
+      "licence": "© Daniel Benedict Dacanay 2024; ERA open-access repository",
+      "note": "432 Woods Cree rows, kept separate from Plains Cree."
+    },
+    {
+      "id": "MEETCREE1981",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/8f66c6484aea6cc4",
+      "label": "Wolfart & Carroll 1981, Meet Cree: A Guide to the Cree Language (2nd ed.)",
+      "url": "https://archive.org/details/uap_9781772124125",
+      "licence": "University of Alberta Press; open access on archive.org",
+      "note": "45 key rows."
+    },
+    {
+      "id": "OXFORD2019",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/9599298e2cf14899",
+      "label": "Oxford, Algonquian (Routledge handbook chapter)",
+      "url": "https://home.cc.umanitoba.ca/~oxfordwr/papers/Oxford_Algonquian_Routledge.pdf",
+      "licence": "© the author; PDF publicly posted",
+      "note": "10 key rows; includes the Swampy Cree rows."
+    },
+    {
+      "id": "BLOOMFIELD1934",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/4025c6e44dc5a752",
+      "label": "Bloomfield 1934, Plains Cree Texts",
+      "url": "https://archive.org/details/rosettaproject_crk_book-1",
+      "licence": "Public domain",
+      "note": "753 unsplit forms; no boundary rows."
+    },
+    {
+      "id": "WOLVENGREY",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/a43b7048646596c1",
+      "label": "Wolvengrey, Cree: Words / itwêwina",
+      "url": "https://itwewina.altlab.app/",
+      "licence": "Dictionary data © Arok Wolvengrey / University of Regina Press",
+      "note": "11 FST-lineage rows, deliberately not part of the key."
+    },
+    {
+      "id": "UNIMORPH_CRE",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/source/dae27ec15e87774f",
+      "label": "UniMorph cre (Plains Cree)",
+      "url": "https://github.com/unimorph/cre",
+      "licence": "CC BY-SA 3.0",
+      "note": "9,577 rows, 6,443 unique forms, no morpheme boundary annotation; zero benchmark overlap. Not usable as a boundary key."
+    }
+  ],
+  "methods": [
+    {
+      "id": "method-fst",
+      "label": "GiellaLT analyser-crk",
+      "kind": "analyser",
+      "note": "Hand-built finite-state analyser; not an unsupervised model trained by this project.",
+      "url": "https://github.com/giellalt/lang-crk"
+    },
+    {
+      "id": "method-human",
+      "label": "Human printed split",
+      "kind": "human",
+      "note": "A boundary printed by a human author or isolated in a paradigm table, mechanically checked to concatenate to the printed word."
+    },
+    {
+      "id": "method-bucket",
+      "label": "FST-attested composition bucket",
+      "kind": "analysis",
+      "note": "The deterministic partition used by the project's reuse analysis."
+    },
+    {
+      "id": "method-surface-clustering",
+      "label": "Surface clustering",
+      "kind": "clustering",
+      "note": "Machine clustering of surfaces; exploratory, not validated allomorphy."
+    },
+    {
+      "id": "method-bpe",
+      "label": "BPE",
+      "kind": "statistical",
+      "note": "Dictionary-free byte-pair encoding baseline."
+    },
+    {
+      "id": "method-unigram",
+      "label": "Unigram LM",
+      "kind": "statistical",
+      "note": "Dictionary-free unigram tokenizer baseline."
+    },
+    {
+      "id": "method-morfessor",
+      "label": "Morfessor",
+      "kind": "statistical",
+      "note": "Unsupervised segmentation baseline."
+    },
+    {
+      "id": "method-samds",
+      "label": "SAMDS",
+      "kind": "statistical",
+      "note": "Dictionary-free segmentation baseline evaluated by the project."
+    },
+    {
+      "id": "method-validation",
+      "label": "Human audit / validation",
+      "kind": "validation",
+      "note": "The audit status recorded in the human key; it validates rows, not all inventory surfaces."
+    }
+  ],
+  "datasets": [
+    {
+      "id": "benchmark",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/dataset/bf903082363db741",
+      "label": "FST-validated held-out benchmark",
+      "path": "data/gold/gold_heldout_benchmark.jsonl",
+      "rows": 1578,
+      "role": "evaluation",
+      "method": "method-fst"
+    },
+    {
+      "id": "gold-train",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/dataset/6508523b5e9ffc5a",
+      "label": "FST-verified training types",
+      "path": "data/gold/gold_train_types.jsonl.gz",
+      "rows": 23568,
+      "role": "training",
+      "method": "method-fst"
+    },
+    {
+      "id": "human-key",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/dataset/ce4ef1eff83305e3",
+      "label": "Human-authored printed-splitting key (v2)",
+      "path": "data/human_key/cree_splits_v2.csv",
+      "rows": 903,
+      "role": "evaluation and evidence",
+      "method": "method-human"
+    },
+    {
+      "id": "inventory",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/dataset/fba0b164b9c1ae0b",
+      "label": "FST morph surface inventory",
+      "path": "results/train_morph_counts.json",
+      "rows": 7559,
+      "role": "inventory",
+      "method": "method-fst"
+    },
+    {
+      "id": "morph-vocab",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/dataset/fc8cf882c693e488",
+      "label": "Top 600 morph surfaces by token frequency",
+      "path": "results/morph_vocab.json",
+      "rows": 600,
+      "role": "inventory excerpt",
+      "method": "method-fst"
+    },
+    {
+      "id": "allomorph-clusters",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/dataset/7850e8d27b7849b3",
+      "label": "Surface-clustering exploratory output",
+      "path": "results/allomorph_clusters.json",
+      "rows": 499,
+      "role": "exploratory analysis",
+      "method": "method-surface-clustering"
+    },
+    {
+      "id": "figures",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/dataset/291dde5b24eb587a",
+      "label": "Published composition-bucket aggregates",
+      "path": "website/assets/data/figures.json",
+      "rows": 1578,
+      "role": "analysis aggregate",
+      "method": "method-bucket"
+    },
+    {
+      "id": "unimorph",
+      "iri": "https://haaaarsh4.github.io/cree-morphology-research/kg/dataset/7ef8cde9f56fc04d",
+      "label": "UniMorph cre (external comparison)",
+      "path": "data/external/unimorph_cre.tsv",
+      "rows": 9577,
+      "role": "external comparison, no boundaries",
+      "method": "method-external"
+    }
+  ],
+  "ontology": {
+    "iri": "https://haaaarsh4.github.io/cree-morphology-research/ontology",
+    "version_iri": "https://haaaarsh4.github.io/cree-morphology-research/ontology/1.0.0",
+    "classes": 41,
+    "properties": 78,
+    "shapes": 11,
+    "note": "Every graph assertion is reified through crm:EvidenceRecord. The released graph contains zero crm:ValidatedMorpheme instances."
+  },
+  "review_queue": {
+    "path": "data/ontology/review_queue.json",
+    "pending": 109,
+    "note": "A deterministic queue for human or LLM-assisted review. Nothing in it is a validated fact."
+  },
+  "limitations": [
+    "The FST is a hand-built analyser, not an independent validation of Cree morphology.",
+    "Human-key rows are printed splits, not lexical entries or validated morphemes.",
+    "The FST inventory has incomplete coverage; 166 Plains key words have no analysis in the released evaluation.",
+    "Surface clusters are exploratory and are not modelled as allomorphy.",
+    "Co-occurrence is descriptive and does not establish a morpheme, word family, or rule.",
+    "Woods and Swampy Cree rows remain separate; they are never pooled with Plains Cree."
+  ]
+}

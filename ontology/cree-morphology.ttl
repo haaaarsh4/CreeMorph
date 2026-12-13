@@ -1,0 +1,989 @@
+@prefix crm: <https://haaaarsh4.github.io/cree-morphology-research/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ontolex: <http://www.w3.org/ns/lemon/ontolex#> .
+@prefix morph: <http://www.w3.org/ns/lemon/morph#> .
+@prefix lexinfo: <http://www.lexinfo.net/ontology/3.0/lexinfo#> .
+
+<https://haaaarsh4.github.io/cree-morphology-research/ontology>
+    a owl:Ontology ;
+    rdfs:label "Plains Cree Morphology Research Ontology"@en ;
+    dcterms:title "Plains Cree Morphology Research Ontology"@en ;
+    dcterms:description "A small, evidence-first ontology for the released Plains Cree morphology benchmark, the human-printed key, the GiellaLT analyser inventory, and the methods that produced them. It is deliberately narrower than a general linguistic ontology: it models what this project can actually observe, derive, or cite."@en ;
+    dcterms:created "2026-12-08"^^xsd:date ;
+    dcterms:modified "2026-12-08"^^xsd:date ;
+    owl:versionInfo "1.0.0" ;
+    owl:versionIRI <https://haaaarsh4.github.io/cree-morphology-research/ontology/1.0.0> ;
+    rdfs:seeAlso <https://www.w3.org/2016/05/ontolex> ;
+    rdfs:seeAlso <https://ontolex.github.io/morph/> ;
+    rdfs:seeAlso <https://www.lexinfo.net/ontology/3.0/lexinfo> ;
+    rdfs:seeAlso <https://www.w3.org/TR/shacl/> ;
+    dcterms:source <https://github.com/haaaarsh4/cree-morphology-research> ;
+    dcterms:license <https://github.com/haaaarsh4/cree-morphology-research/blob/main/LICENSE> ;
+    rdfs:comment "The ontology distinguishes an observed character sequence, a recurring analyser surface, a segmentation occurrence, a candidate morpheme, and a validated morpheme. It does not license the inference that a recurrent string is a morpheme. The released graph contains zero crm:ValidatedMorpheme instances."@en .
+
+# ---------------------------------------------------------------------------
+# 1. Surface and lexical entities
+# ---------------------------------------------------------------------------
+
+crm:SurfaceString
+    a owl:Class ;
+    rdfs:subClassOf ontolex:Form ;
+    rdfs:label "Surface string"@en ;
+    skos:definition "An exact written character sequence in a stated orthography and dialect. Identity is string identity after Unicode normalisation, not linguistic identity."@en ;
+    rdfs:comment "Two different analyses may point to the same SurfaceString. That shared string is not evidence that they are the same morpheme."@en .
+
+crm:WordForm
+    a owl:Class ;
+    rdfs:subClassOf ontolex:Form ;
+    rdfs:label "Word form"@en ;
+    skos:definition "A word-sized written form attested in a released dataset or a human-key row. A WordForm can carry more than one segmentation when independent sources disagree."@en ;
+    rdfs:comment "WordForm identity is (dialect, normalised written form). The human key and the FST benchmark may therefore share one WordForm while contributing separate crm:Segmentation records."@en .
+
+crm:HumanKeyRow
+    a owl:Class ;
+    rdfs:subClassOf crm:Segmentation ;
+    rdfs:label "Human-key row"@en ;
+    skos:definition "One row of the human-authored printed-splitting key. It records a printed split, its source, its audit status, and its dialect. It is not a training item and is not an FST analysis."@en .
+
+crm:BenchmarkSegmentation
+    a owl:Class ;
+    rdfs:subClassOf crm:Segmentation ;
+    rdfs:label "Benchmark segmentation"@en ;
+    skos:definition "An analyser-derived segmentation of a word in the 1,578-item FST-validated benchmark."@en .
+
+crm:Segmentation
+    a owl:Class ;
+    rdfs:label "Segmentation"@en ;
+    skos:definition "A reified analysis that divides one WordForm into an ordered sequence of SegmentationComponent occurrences. Reification is required because order, character offsets, source, method and evidence belong to the analysis, not to the word or the component string."@en ;
+    rdfs:comment "A word may have multiple segmentations. They are not merged, voted on, or silently selected."@en .
+
+crm:SegmentationComponent
+    a owl:Class ;
+    rdfs:subClassOf ontolex:Form ;
+    rdfs:label "Segmentation component"@en ;
+    skos:definition "One ordered occurrence of a surface string inside a Segmentation, with a zero-based index and half-open character offsets into the WordForm."@en ;
+    rdfs:comment "A component is an occurrence, not a morpheme. Its componentSurface points to the recurring inventory surface when one exists."@en .
+
+crm:MorphemeSurface
+    a owl:Class ;
+    rdfs:label "Morpheme surface"@en ;
+    skos:definition "A recurring surface unit in the GiellaLT analyser's morph inventory (7,559 types in the released inventory). It is analyser-derived evidence, not an independently validated morpheme."@en ;
+    rdfs:comment "This class is intentionally not called Morpheme. The inventory exposes surfaces; it does not prove lexical or grammatical status."@en .
+
+crm:Allomorph
+    a owl:Class ;
+    rdfs:subClassOf crm:MorphemeSurface ;
+    rdfs:label "Allomorph"@en ;
+    skos:definition "A surface variant that a source explicitly analyses as an allomorph of a morpheme. No instance is asserted by the released graph: the surface-clustering experiment did not establish allomorphy."@en .
+
+crm:LexicalEntry
+    a owl:Class ;
+    rdfs:subClassOf ontolex:LexicalEntry ;
+    rdfs:label "Lexical entry"@en ;
+    skos:definition "A lemma-level lexical entry supplied by the analyser output. The project does not have a dictionary sense inventory, so no sense or semantic reference is inferred."@en ;
+    rdfs:comment "Only the gold benchmark's analyser lemma field creates these nodes. The lemma is analyser-derived, not a human dictionary entry."@en .
+
+crm:CandidateMorpheme
+    a owl:Class ;
+    rdfs:label "Candidate morpheme"@en ;
+    skos:definition "A hypothesis that an observed recurring surface is a morphological unit. A candidate must carry its basis and must not be typed as a root, stem, affix, inflectional or derivational morpheme without independent evidence."@en ;
+    rdfs:comment "Candidates are generated deterministically from the FST inventory and training type/token counts. No LLM-generated meaning or category is stored as fact."@en .
+
+crm:Morpheme
+    a owl:Class ;
+    rdfs:label "Morpheme"@en ;
+    skos:definition "The abstract linguistic unit, kept as a class for interoperability. The released graph does not assert instances because the project has no independent morphological validation of inventory items."@en .
+
+crm:ValidatedMorpheme
+    a owl:Class ;
+    rdfs:subClassOf crm:Morpheme ;
+    rdfs:label "Validated morpheme"@en ;
+    skos:definition "A morpheme asserted only after a human validation record supports its identity, category and function. The released graph has zero instances."@en ;
+    rdfs:comment "This empty class is a deliberate epistemic boundary, not an error. The human key validates printed splits, not the lexical identity of every piece."@en .
+
+crm:MorphologicalRole
+    a owl:Class ;
+    rdfs:label "Morphological role"@en ;
+    skos:definition "A role such as root, stem, prefix, preverb, suffix, inflectional or derivational morpheme. Roles are assigned only with a cited source or a validation record."@en .
+
+crm:Root
+    a owl:Class ;
+    rdfs:subClassOf crm:MorphologicalRole ;
+    rdfs:label "Root"@en ;
+    skos:definition "A morphological role for the irreducible lexical core. Not assigned from frequency or from the project's mechanical stem."@en .
+
+crm:Stem
+    a owl:Class ;
+    rdfs:subClassOf crm:MorphologicalRole ;
+    rdfs:label "Stem"@en ;
+    skos:definition "A morphological role for a form to which inflection attaches. The project's mechanical stem in build_data.py is not automatically an instance of this class."@en .
+
+crm:Prefix
+    a owl:Class ;
+    rdfs:subClassOf crm:MorphologicalRole ;
+    rdfs:label "Prefix"@en ;
+    skos:definition "A bound morphological role occurring before its host. Not inferred from word-initial position alone."@en .
+
+crm:Preverb
+    a owl:Class ;
+    rdfs:subClassOf crm:Prefix ;
+    rdfs:label "Preverb"@en ;
+    skos:definition "A Plains Cree preverb role. Assigned only where a cited source prints or describes the preverb; the graph does not assign it from an FST slot or from position."@en .
+
+crm:Suffix
+    a owl:Class ;
+    rdfs:subClassOf crm:MorphologicalRole ;
+    rdfs:label "Suffix"@en ;
+    skos:definition "A bound morphological role occurring after its host. Not inferred from word-final position alone."@en .
+
+crm:InflectionalMorpheme
+    a owl:Class ;
+    rdfs:subClassOf crm:Morpheme ;
+    rdfs:label "Inflectional morpheme"@en ;
+    skos:definition "A morpheme whose primary role is inflection. No instance is asserted without a validation record."@en .
+
+crm:DerivationalMorpheme
+    a owl:Class ;
+    rdfs:subClassOf crm:Morpheme ;
+    rdfs:label "Derivational morpheme"@en ;
+    skos:definition "A morpheme whose primary role is derivation. No instance is asserted without a validation record."@en .
+
+crm:SurfaceCluster
+    a owl:Class ;
+    rdfs:label "Surface cluster"@en ;
+    skos:definition "A machine-generated cluster of morph surfaces from the allomorphy experiment. The cluster is a negative or exploratory result unless a validation record says otherwise."@en ;
+    rdfs:comment "The released graph records the clusters as exploratory and not as crm:Allomorph relations."@en .
+
+# ---------------------------------------------------------------------------
+# 2. Linguistic interpretation
+# ---------------------------------------------------------------------------
+
+crm:MorphologicalCategory
+    a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Morphological category"@en ;
+    skos:definition "A category used in a cited analysis, such as a part of speech or a morphosyntactic feature. Category labels are source-specific and are not silently mapped across tag sets."@en .
+
+crm:PartOfSpeech
+    a owl:Class ;
+    rdfs:subClassOf crm:MorphologicalCategory ;
+    rdfs:label "Part of speech"@en ;
+    skos:definition "A part-of-speech value present in the analyser output or the human key. The graph preserves the source code verbatim (for example Ipc, VAI, VTA)."@en .
+
+crm:MorphosyntacticFeature
+    a owl:Class ;
+    rdfs:subClassOf crm:MorphologicalCategory ;
+    rdfs:label "Morphosyntactic feature"@en ;
+    skos:definition "A feature value with a source-backed interpretation. Raw analyser tags are modelled separately as AnalysisTag until a mapping is justified."@en .
+
+crm:AnalysisTag
+    a owl:Class ;
+    rdfs:label "Analysis tag"@en ;
+    skos:definition "A raw tag from the analyser analysis string (for example Pl, Obv, Cnj). The code is preserved; no universal feature semantics is asserted."@en ;
+    rdfs:comment "This class prevents a false claim that every analyser tag has been mapped to LexInfo or UniMorph."@en .
+
+crm:SemanticFunction
+    a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Semantic function"@en ;
+    skos:definition "A meaning or semantic contribution explicitly supplied by a cited source. The graph has no LLM-generated glosses."@en .
+
+crm:GrammaticalFunction
+    a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Grammatical function"@en ;
+    skos:definition "A grammatical function explicitly supplied by a cited source. Part of speech is not automatically a grammatical function."@en .
+
+crm:Gloss
+    a owl:Class ;
+    rdfs:label "Gloss"@en ;
+    skos:definition "An English gloss copied from the human key or a cited source. A gloss is evidence about that source's analysis, not a verified lexical definition."@en .
+
+crm:MorphologicalPattern
+    a owl:Class ;
+    rdfs:label "Morphological pattern"@en ;
+    skos:definition "A recurring structural pattern supported by multiple analysed forms. The graph records only mechanical composition buckets and observed co-occurrence; it does not assert a paradigm."@en .
+
+# ---------------------------------------------------------------------------
+# 3. Research, provenance and evidence
+# ---------------------------------------------------------------------------
+
+crm:SourceDocument
+    a owl:Class ;
+    rdfs:label "Source document"@en ;
+    skos:definition "A publication, corpus, repository artefact or dataset documentation record that a graph assertion can be traced to."@en .
+
+crm:Dataset
+    a owl:Class ;
+    rdfs:label "Dataset"@en ;
+    skos:definition "A released data artefact with a path, row/type counts and a stated role (benchmark, training, human key, inventory, experiment output)."@en .
+
+crm:AnalysisMethod
+    a owl:Class ;
+    rdfs:label "Analysis method"@en ;
+    skos:definition "A procedure that produced an analysis, such as the hand-built GiellaLT analyser, a human printed split, surface clustering, or a dictionary-free tokenizer."@en .
+
+crm:Experiment
+    a owl:Class ;
+    rdfs:label "Experiment"@en ;
+    skos:definition "A numbered research experiment whose recorded result is cited by the graph. Experiment nodes describe the study's questions; they do not turn a tokenizer score into a morphological claim."@en .
+
+crm:ValidationRecord
+    a owl:Class ;
+    rdfs:label "Validation record"@en ;
+    skos:definition "A human or independent check that changes an assertion's status. No ValidationRecord is invented for the FST or for unvalidated inventory items."@en .
+
+crm:EvidenceRecord
+    a owl:Class ;
+    rdfs:label "Evidence record"@en ;
+    skos:definition "A reified provenance record for an assertion. It names the source, method, dataset, status and any validation. Evidence records are first-class graph nodes so a claim can be audited without reading this code."@en .
+
+crm:EvidenceStatus
+    a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Evidence status"@en ;
+    skos:definition "The epistemic status of an assertion, for example observed, analyser-derived, human-attested, induced, unverified, rejected, or contested."@en .
+
+crm:Dialect
+    a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Dialect"@en ;
+    skos:definition "A named Cree variety. Plains, Woods and Swampy Cree are separate nodes and are never merged by this ontology."@en .
+
+crm:Orthography
+    a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Orthography"@en ;
+    skos:definition "The writing system of a surface string. The graph records Standard Roman Orthography, syllabics, mixed, or unknown from character evidence; it does not transliterate."@en .
+
+crm:CompositionBucket
+    a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Composition bucket"@en ;
+    skos:definition "A research-defined benchmark partition: monomorphemic, both_known, suffix_only, stem_only, or neither. It is defined by FST morph attestation in training, not by a linguistic theory of composition."@en .
+
+crm:SurfacePosition
+    a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Surface position"@en ;
+    skos:definition "Observed position of a component in a word: initial, medial, final, or only. This is a string-position observation, not a grammatical position such as prefix or suffix."@en .
+
+crm:ResearchQuestion
+    a owl:Class ;
+    rdfs:label "Research question"@en ;
+    skos:definition "One of the study's three questions: discovery, reuse, or modelling benefit."@en .
+
+# ---------------------------------------------------------------------------
+# 4. Object and datatype properties
+# ---------------------------------------------------------------------------
+
+crm:hasSurfaceString
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "has surface string"@en ;
+    rdfs:domain [ owl:unionOf ( crm:WordForm crm:SegmentationComponent crm:MorphemeSurface crm:CandidateMorpheme crm:ValidatedMorpheme ) ] ;
+    rdfs:range crm:SurfaceString ;
+    skos:definition "Connects a surface-bearing entity to the exact SurfaceString it uses. The SurfaceString is shared by string identity, never by linguistic identity."@en .
+
+crm:writtenRep
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "written representation"@en ;
+    rdfs:domain crm:SurfaceString ;
+    rdfs:range rdfs:Literal ;
+    skos:definition "The exact Unicode string, in NFC, of a SurfaceString. The released graph tags Cree strings with @crk, so the literal is an rdf:langString; plain strings are also allowed for identifiers."@en .
+
+crm:hasDialect
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "has dialect"@en ;
+    rdfs:domain [ owl:unionOf ( crm:WordForm crm:Segmentation crm:SurfaceString crm:HumanKeyRow ) ] ;
+    rdfs:range crm:Dialect ;
+    skos:definition "The Cree variety a form belongs to. A Woods Cree form is never silently compared with a Plains Cree form."@en .
+
+crm:hasOrthography
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "has orthography"@en ;
+    rdfs:domain crm:SurfaceString ;
+    rdfs:range crm:Orthography ;
+    skos:definition "The writing system detected from the characters of the surface string."@en .
+
+crm:hasSegmentation
+    a owl:ObjectProperty ;
+    rdfs:label "has segmentation"@en ;
+    rdfs:domain crm:WordForm ;
+    rdfs:range crm:Segmentation ;
+    rdfs:comment "A WordForm can have multiple segmentations from different sources. This property is deliberately not functional."@en ;
+    owl:inverseOf crm:segments .
+
+crm:segments
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "segments"@en ;
+    rdfs:domain crm:Segmentation ;
+    rdfs:range crm:WordForm ;
+    skos:definition "The WordForm divided by this segmentation."@en ;
+    owl:inverseOf crm:hasSegmentation .
+
+crm:containsComponent
+    a owl:ObjectProperty ;
+    rdfs:label "contains component"@en ;
+    rdfs:domain crm:Segmentation ;
+    rdfs:range crm:SegmentationComponent ;
+    skos:definition "An ordered component occurrence of a segmentation. Use componentIndex for order."@en ;
+    owl:inverseOf crm:componentOf .
+
+crm:componentOf
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "component of"@en ;
+    rdfs:domain crm:SegmentationComponent ;
+    rdfs:range crm:Segmentation ;
+    owl:inverseOf crm:containsComponent .
+
+crm:componentIndex
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "component index"@en ;
+    rdfs:domain crm:SegmentationComponent ;
+    rdfs:range xsd:integer ;
+    skos:definition "Zero-based position of the component in its segmentation. Indices must be unique and contiguous within a segmentation."@en .
+
+crm:startOffset
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "start offset"@en ;
+    rdfs:domain crm:SegmentationComponent ;
+    rdfs:range xsd:integer ;
+    skos:definition "Half-open character start offset in the segmented WordForm's written representation."@en .
+
+crm:endOffset
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "end offset"@en ;
+    rdfs:domain crm:SegmentationComponent ;
+    rdfs:range xsd:integer ;
+    skos:definition "Half-open character end offset in the segmented WordForm's written representation."@en .
+
+crm:componentSurface
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "component surface"@en ;
+    rdfs:domain crm:SegmentationComponent ;
+    rdfs:range crm:MorphemeSurface ;
+    skos:definition "The inventory surface that this occurrence instantiates, when the surface was seen in the released inventory. This is an occurrence-to-inventory link, not a morpheme identity claim."@en .
+
+crm:hasAuditStatus
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "has audit status"@en ;
+    rdfs:domain crm:HumanKeyRow ;
+    rdfs:range xsd:string ;
+    skos:definition "The human-key audit status verbatim: verified_exact, citation_corrected, corrected, reconstructed_from_table, unsupported_split, unverified, starred_ungrammatical, not_cree, duplicate, or another recorded value."@en .
+
+crm:hasCompositionBucket
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "has composition bucket"@en ;
+    rdfs:domain crm:WordForm ;
+    rdfs:range crm:CompositionBucket ;
+    skos:definition "The benchmark's deterministic composition bucket, computed from training morph attestation."@en .
+
+crm:hasPartOfSpeech
+    a owl:ObjectProperty ;
+    rdfs:label "has part of speech"@en ;
+    rdfs:domain crm:WordForm ;
+    rdfs:range crm:PartOfSpeech ;
+    skos:definition "A part-of-speech code copied from the analyser or human source. Multiple values are preserved when sources disagree."@en .
+
+crm:hasAnalysisTag
+    a owl:ObjectProperty ;
+    rdfs:label "has analysis tag"@en ;
+    rdfs:domain crm:WordForm ;
+    rdfs:range crm:AnalysisTag ;
+    skos:definition "A raw analyser tag. This is not a claim that the tag has been mapped to LexInfo or UniMorph."@en .
+
+crm:hasGloss
+    a owl:ObjectProperty ;
+    rdfs:label "has gloss"@en ;
+    rdfs:domain crm:WordForm ;
+    rdfs:range crm:Gloss ;
+    skos:definition "A gloss copied from a human-key row. The gloss belongs to that source's analysis and is never generated by the graph builder."@en .
+
+crm:hasLemma
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "has lemma"@en ;
+    rdfs:domain crm:WordForm ;
+    rdfs:range crm:LexicalEntry ;
+    skos:definition "The analyser-supplied lemma. It is analyser-derived and does not imply a dictionary sense."@en .
+
+crm:hasMorphologicalRole
+    a owl:ObjectProperty ;
+    rdfs:label "has morphological role"@en ;
+    rdfs:domain [ owl:unionOf ( crm:CandidateMorpheme crm:ValidatedMorpheme crm:MorphemeSurface ) ] ;
+    rdfs:range crm:MorphologicalRole ;
+    skos:definition "A root, stem, prefix, preverb, suffix, inflectional or derivational role. The released graph asserts no role for an inventory surface without a cited source."@en .
+
+crm:hasMorphologicalCategory
+    a owl:ObjectProperty ;
+    rdfs:label "has morphological category"@en ;
+    rdfs:domain [ owl:unionOf ( crm:CandidateMorpheme crm:ValidatedMorpheme crm:MorphemeSurface ) ] ;
+    rdfs:range crm:MorphologicalCategory ;
+    skos:definition "A source-backed morphological category. Never assigned from surface frequency."@en .
+
+crm:hasSemanticFunction
+    a owl:ObjectProperty ;
+    rdfs:label "has semantic function"@en ;
+    rdfs:domain [ owl:unionOf ( crm:ValidatedMorpheme crm:CandidateMorpheme ) ] ;
+    rdfs:range crm:SemanticFunction ;
+    skos:definition "A semantic contribution explicitly documented by a cited source."@en .
+
+crm:hasGrammaticalFunction
+    a owl:ObjectProperty ;
+    rdfs:label "has grammatical function"@en ;
+    rdfs:domain [ owl:unionOf ( crm:ValidatedMorpheme crm:CandidateMorpheme ) ] ;
+    rdfs:range crm:GrammaticalFunction ;
+    skos:definition "A grammatical function explicitly documented by a cited source."@en .
+
+crm:hasAllomorph
+    a owl:ObjectProperty ;
+    rdfs:label "has allomorph"@en ;
+    rdfs:domain crm:Morpheme ;
+    rdfs:range crm:Allomorph ;
+    skos:definition "A source-validated allomorph relation. The released graph asserts no instance; surface clusters are not silently promoted to allomorphy."@en .
+
+crm:memberOfCluster
+    a owl:ObjectProperty ;
+    rdfs:label "member of cluster"@en ;
+    rdfs:domain crm:MorphemeSurface ;
+    rdfs:range crm:SurfaceCluster ;
+    skos:definition "Membership in a machine-generated surface cluster. Exploratory evidence only."@en .
+
+crm:hasClusterMember
+    a owl:ObjectProperty ;
+    rdfs:label "has cluster member"@en ;
+    rdfs:domain crm:SurfaceCluster ;
+    rdfs:range crm:MorphemeSurface ;
+    owl:inverseOf crm:memberOfCluster ;
+    skos:definition "The inverse of crm:memberOfCluster, kept explicit for cluster-first queries."@en .
+
+crm:surfacePosition
+    a owl:ObjectProperty ;
+    rdfs:label "surface position"@en ;
+    rdfs:domain crm:SegmentationComponent ;
+    rdfs:range crm:SurfacePosition ;
+    skos:definition "Observed initial, medial, final or only position. This is not a grammatical position."@en .
+
+crm:hasMorphologicalPosition
+    a owl:ObjectProperty ;
+    rdfs:label "has morphological position"@en ;
+    rdfs:domain crm:ValidatedMorpheme ;
+    rdfs:range crm:SurfacePosition ;
+    skos:definition "A source-validated morphological slot. The released graph asserts no instance because slot evidence is absent."@en .
+
+crm:hasEvidence
+    a owl:ObjectProperty ;
+    rdfs:label "has evidence"@en ;
+    skos:definition "Connects a graph assertion to its reified EvidenceRecord. This property is intentionally not functional: an assertion can have multiple independent evidence records."@en .
+
+crm:evidenceStatus
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "evidence status"@en ;
+    rdfs:domain crm:EvidenceRecord ;
+    rdfs:range crm:EvidenceStatus ;
+    skos:definition "The highest epistemic status warranted by the cited source. It does not upgrade FST output to human validation."@en .
+
+crm:producedBy
+    a owl:ObjectProperty ;
+    rdfs:label "produced by"@en ;
+    rdfs:domain [ owl:unionOf ( crm:EvidenceRecord crm:Segmentation crm:SurfaceCluster ) ] ;
+    rdfs:range crm:AnalysisMethod ;
+    skos:definition "The method that produced the record. A method is not a validation."@en .
+
+crm:usedDataset
+    a owl:ObjectProperty ;
+    rdfs:label "used dataset"@en ;
+    rdfs:domain [ owl:unionOf ( crm:EvidenceRecord crm:Segmentation ) ] ;
+    rdfs:range crm:Dataset ;
+    skos:definition "The released artefact that supplied the data for the record."@en .
+
+crm:derivedFrom
+    a owl:ObjectProperty ;
+    rdfs:label "derived from"@en ;
+    rdfs:domain [ owl:unionOf ( crm:EvidenceRecord crm:Experiment ) ] ;
+    rdfs:range [ owl:unionOf ( crm:SourceDocument crm:Dataset crm:Experiment ) ] ;
+    skos:definition "The source document, dataset or experiment from which an evidence record is derived."@en .
+
+crm:validatedBy
+    a owl:ObjectProperty ;
+    rdfs:label "validated by"@en ;
+    rdfs:domain [ owl:unionOf ( crm:ValidatedMorpheme crm:EvidenceRecord ) ] ;
+    rdfs:range crm:ValidationRecord ;
+    skos:definition "Links an entity or evidence record to an independent validation record. The FST is not a validation record."@en .
+
+crm:supports
+    a owl:ObjectProperty ;
+    rdfs:label "supports"@en ;
+    rdfs:domain crm:EvidenceRecord ;
+    rdfs:range owl:Thing ;
+    skos:definition "An evidence record that supports an assertion. The target is deliberately broad so evidence can support any graph entity."@en .
+
+crm:contradicts
+    a owl:ObjectProperty ;
+    rdfs:label "contradicts"@en ;
+    rdfs:domain crm:EvidenceRecord ;
+    rdfs:range owl:Thing ;
+    skos:definition "An evidence record that conflicts with an assertion. Conflicts are preserved, not averaged away."@en .
+
+crm:hasSourceDocument
+    a owl:ObjectProperty ;
+    rdfs:label "has source document"@en ;
+    rdfs:domain [ owl:unionOf ( crm:WordForm crm:Segmentation crm:HumanKeyRow ) ] ;
+    rdfs:range crm:SourceDocument ;
+    skos:definition "The bibliographic source of a human-key row."@en .
+
+crm:hasMethod
+    a owl:ObjectProperty ;
+    rdfs:label "has method"@en ;
+    rdfs:domain crm:Segmentation ;
+    rdfs:range crm:AnalysisMethod ;
+    skos:definition "The method named on a segmentation."@en .
+
+crm:inDataset
+    a owl:ObjectProperty ;
+    rdfs:label "in dataset"@en ;
+    rdfs:domain crm:WordForm ;
+    rdfs:range crm:Dataset ;
+    skos:definition "A dataset in which the word form is released. A word can be in more than one dataset."@en .
+
+crm:hasComponentSurface
+    a owl:ObjectProperty ;
+    rdfs:label "has component surface"@en ;
+    rdfs:domain crm:Segmentation ;
+    rdfs:range crm:MorphemeSurface ;
+    skos:definition "A convenience relation from a segmentation to the inventory surfaces it uses. It is derived from containsComponent and componentSurface and is not independent evidence."@en .
+
+crm:hasCandidate
+    a owl:ObjectProperty ;
+    rdfs:label "has candidate"@en ;
+    rdfs:domain crm:MorphemeSurface ;
+    rdfs:range crm:CandidateMorpheme ;
+    skos:definition "The candidate hypothesis generated for a recurring surface. A surface may have no candidate if it was not in the released inventory."@en .
+
+crm:basedOnSurface
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "based on surface"@en ;
+    rdfs:domain crm:CandidateMorpheme ;
+    rdfs:range crm:MorphemeSurface ;
+    skos:definition "The observed recurring surface that a candidate hypothesis is about."@en .
+
+crm:candidateStatus
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "candidate status"@en ;
+    rdfs:domain crm:CandidateMorpheme ;
+    rdfs:range xsd:string ;
+    skos:definition "The candidate's review state. The released graph uses 'unvalidated' for every candidate."@en .
+
+crm:candidateBasis
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "candidate basis"@en ;
+    rdfs:domain crm:CandidateMorpheme ;
+    rdfs:range xsd:string ;
+    skos:definition "The deterministic evidence basis for a candidate, for example 'FST inventory surface with >= 2 training types'."@en .
+
+crm:clusterStatus
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "cluster status"@en ;
+    rdfs:domain crm:SurfaceCluster ;
+    rdfs:range xsd:string ;
+    skos:definition "The experiment's verdict for a surface cluster, preserved verbatim."@en .
+
+crm:clusterSize
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "cluster size"@en ;
+    rdfs:domain crm:SurfaceCluster ;
+    rdfs:range xsd:integer .
+
+crm:surfaceFrequency
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "surface frequency"@en ;
+    rdfs:domain crm:MorphemeSurface ;
+    rdfs:range xsd:integer ;
+    skos:definition "Token frequency of the surface in the released training inventory."@en .
+
+crm:typeFrequency
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "type frequency"@en ;
+    rdfs:domain crm:MorphemeSurface ;
+    rdfs:range xsd:integer ;
+    skos:definition "Number of distinct training word types in which the surface occurs."@en .
+
+crm:wordFrequency
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "word frequency"@en ;
+    rdfs:domain crm:WordForm ;
+    rdfs:range xsd:integer ;
+    skos:definition "Frequency of a released word type in the source data, when the source provides it."@en .
+
+crm:initialCount
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "initial count"@en ;
+    rdfs:domain crm:MorphemeSurface ;
+    rdfs:range xsd:integer ;
+    skos:definition "Number of training occurrences of this surface in word-initial position."@en .
+
+crm:medialCount
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "medial count"@en ;
+    rdfs:domain crm:MorphemeSurface ;
+    rdfs:range xsd:integer .
+
+crm:finalCount
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "final count"@en ;
+    rdfs:domain crm:MorphemeSurface ;
+    rdfs:range xsd:integer .
+
+crm:onlyCount
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "only count"@en ;
+    rdfs:domain crm:MorphemeSurface ;
+    rdfs:range xsd:integer ;
+    skos:definition "Number of occurrences where the surface is the entire word."@en .
+
+crm:attestedInTraining
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "attested in training"@en ;
+    rdfs:domain [ owl:unionOf ( crm:WordForm crm:MorphemeSurface ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "True only when the released training type inventory contains the form or surface."@en .
+
+crm:isUnseenInTraining
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "is unseen in training"@en ;
+    rdfs:domain crm:WordForm ;
+    rdfs:range xsd:boolean ;
+    skos:definition "True for released benchmark forms, which are held out by construction."@en .
+
+crm:sharesComponentWith
+    a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "shares a component with"@en ;
+    rdfs:domain crm:WordForm ;
+    rdfs:range crm:WordForm ;
+    skos:definition "Convenience relation for two words with at least one identical component surface. It does not assert a word family or a shared morpheme."@en ;
+    rdfs:comment "The released graph does not materialise this closure; use the component joins in the supplied queries. The property exists for consumers that need it."@en .
+
+crm:coOccursWith
+    a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "co-occurs with"@en ;
+    rdfs:domain crm:MorphemeSurface ;
+    rdfs:range crm:MorphemeSurface ;
+    skos:definition "Two surfaces occur in the same word in the released benchmark. Exploratory co-occurrence, not a syntactic or morphological rule."@en .
+
+crm:tagCode
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "tag code"@en ;
+    rdfs:domain crm:AnalysisTag ;
+    rdfs:range xsd:string ;
+    skos:definition "The analyser tag exactly as printed."@en .
+
+crm:glossText
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "gloss text"@en ;
+    rdfs:domain crm:Gloss ;
+    rdfs:range xsd:string ;
+    skos:definition "The English gloss exactly as printed by the human source."@en .
+
+crm:rowId
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "row id"@en ;
+    rdfs:domain crm:HumanKeyRow ;
+    rdfs:range xsd:string ;
+    skos:definition "Stable row identifier from the human key."@en .
+
+crm:page
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "page"@en ;
+    rdfs:domain crm:HumanKeyRow ;
+    rdfs:range xsd:string ;
+    skos:definition "Page or locator printed by the human source."@en .
+
+crm:confidence
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "confidence"@en ;
+    rdfs:domain crm:HumanKeyRow ;
+    rdfs:range xsd:string ;
+    skos:definition "The human key's confidence label, preserved verbatim (high, medium, conflict)."@en .
+
+crm:splitType
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "split type"@en ;
+    rdfs:domain crm:HumanKeyRow ;
+    rdfs:range xsd:string ;
+    skos:definition "human_explicit, human_paradigm or human_lexical."@en .
+
+crm:evidenceKind
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "evidence kind"@en ;
+    rdfs:domain crm:HumanKeyRow ;
+    rdfs:range xsd:string ;
+    skos:definition "The human key's evidence_kind value, preserved verbatim."@en .
+
+crm:lineage
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "lineage"@en ;
+    rdfs:domain crm:HumanKeyRow ;
+    rdfs:range xsd:string ;
+    skos:definition "fst_team or independent, as recorded by the human key. This is a source-lineage flag, not a quality score."@en .
+
+crm:datasetName
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "dataset name"@en ;
+    rdfs:domain crm:Dataset ;
+    rdfs:range xsd:string .
+
+crm:datasetPath
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "dataset path"@en ;
+    rdfs:domain crm:Dataset ;
+    rdfs:range xsd:string .
+
+crm:datasetRows
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "dataset rows"@en ;
+    rdfs:domain crm:Dataset ;
+    rdfs:range xsd:integer .
+
+crm:methodName
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "method name"@en ;
+    rdfs:domain crm:AnalysisMethod ;
+    rdfs:range xsd:string .
+
+crm:methodKind
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "method kind"@en ;
+    rdfs:domain crm:AnalysisMethod ;
+    rdfs:range xsd:string ;
+    skos:definition "analyser, human, statistical, neural, clustering, or validation."@en .
+
+crm:methodDescription
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "method description"@en ;
+    rdfs:domain crm:AnalysisMethod ;
+    rdfs:range xsd:string .
+
+crm:experimentId
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "experiment id"@en ;
+    rdfs:domain crm:Experiment ;
+    rdfs:range xsd:string .
+
+crm:experimentQuestion
+    a owl:DatatypeProperty ;
+    rdfs:label "experiment question"@en ;
+    rdfs:domain crm:Experiment ;
+    rdfs:range xsd:string ;
+    skos:definition "The question the experiment addresses, copied from the project's own framing."@en .
+
+crm:experimentResult
+    a owl:DatatypeProperty ;
+    rdfs:label "experiment result"@en ;
+    rdfs:domain crm:Experiment ;
+    rdfs:range xsd:string ;
+    skos:definition "A short result statement that is traceable to a released JSON artefact. It does not upgrade an experiment-derived result to linguistic validation."@en .
+
+crm:compositionItems
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "composition items"@en ;
+    rdfs:domain crm:CompositionBucket ;
+    rdfs:range xsd:integer ;
+    skos:definition "Number of released benchmark items in this research-defined composition bucket."@en .
+
+crm:sourceId
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "source id"@en ;
+    rdfs:domain crm:SourceDocument ;
+    rdfs:range xsd:string ;
+    skos:definition "The short, stable source identifier used in the human-key CSV (for example OKIMASIS_TEXT)."@en .
+
+crm:validationKind
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "validation kind"@en ;
+    rdfs:domain crm:ValidationRecord ;
+    rdfs:range xsd:string .
+
+crm:validationOutcome
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "validation outcome"@en ;
+    rdfs:domain crm:ValidationRecord ;
+    rdfs:range xsd:string .
+
+crm:hasValidationRecord
+    a owl:ObjectProperty ;
+    rdfs:label "has validation record"@en ;
+    rdfs:domain crm:EvidenceRecord ;
+    rdfs:range crm:ValidationRecord .
+
+# ---------------------------------------------------------------------------
+# 5. Evidence-status vocabulary
+# ---------------------------------------------------------------------------
+
+crm:statusObserved a crm:EvidenceStatus, skos:Concept ;
+    skos:prefLabel "observed"@en ;
+    skos:definition "The string or relation is present in a released artefact. Presence is not a linguistic analysis."@en .
+crm:statusAnalyserDerived a crm:EvidenceStatus, skos:Concept ;
+    skos:prefLabel "analyser-derived"@en ;
+    skos:definition "Produced by the hand-built GiellaLT analyser. The analyser is evidence of its own analysis, not independent linguistic truth."@en .
+crm:statusHumanAttested a crm:EvidenceStatus, skos:Concept ;
+    skos:prefLabel "human-attested"@en ;
+    skos:definition "A human source printed the split. The audit status must be checked: not every printed or extracted row is verified."@en .
+crm:statusInduced a crm:EvidenceStatus, skos:Concept ;
+    skos:prefLabel "induced"@en ;
+    skos:definition "Produced by a dictionary-free statistical method. Induced units are not morphemes."@en .
+crm:statusExperimentDerived a crm:EvidenceStatus, skos:Concept ;
+    skos:prefLabel "experiment-derived"@en ;
+    skos:definition "A measurement or aggregate produced by an experiment. It supports a claim about the experiment, not a claim about Cree morphology."@en .
+crm:statusUnverified a crm:EvidenceStatus, skos:Concept ;
+    skos:prefLabel "unverified"@en ;
+    skos:definition "The record exists but has no independent validation. This is the status of every candidate morpheme."@en .
+crm:statusContested a crm:EvidenceStatus, skos:Concept ;
+    skos:prefLabel "contested"@en ;
+    skos:definition "Sources disagree, or the human-key audit records an unsupported or conflicting split. Both sides remain visible."@en .
+crm:statusRejected a crm:EvidenceStatus, skos:Concept ;
+    skos:prefLabel "rejected"@en ;
+    skos:definition "The source audit marks the row not Cree, duplicate, or otherwise unusable. It remains in the ledger but is not counted as attested."@en .
+
+# ---------------------------------------------------------------------------
+# 6. Dialect and position vocabulary
+# ---------------------------------------------------------------------------
+
+crm:dialectPlains a crm:Dialect, skos:Concept ;
+    skos:prefLabel "Plains Cree"@en ;
+    skos:notation "crk" .
+crm:dialectWoods a crm:Dialect, skos:Concept ;
+    skos:prefLabel "Woods Cree"@en ;
+    skos:notation "cwd" .
+crm:dialectSwampy a crm:Dialect, skos:Concept ;
+    skos:prefLabel "Swampy Cree"@en ;
+    skos:notation "csw" .
+
+crm:positionInitial a crm:SurfacePosition, skos:Concept ;
+    skos:prefLabel "initial"@en ;
+    skos:definition "The component is first in the word. This is not the same as prefix."@en .
+crm:positionMedial a crm:SurfacePosition, skos:Concept ;
+    skos:prefLabel "medial"@en .
+crm:positionFinal a crm:SurfacePosition, skos:Concept ;
+    skos:prefLabel "final"@en ;
+    skos:definition "The component is last in the word. This is not the same as suffix."@en .
+crm:positionOnly a crm:SurfacePosition, skos:Concept ;
+    skos:prefLabel "only"@en ;
+    skos:definition "The component is the whole word."@en .
+
+crm:orthographySRO a crm:Orthography, skos:Concept ;
+    skos:prefLabel "Standard Roman Orthography"@en .
+crm:orthographySyllabics a crm:Orthography, skos:Concept ;
+    skos:prefLabel "Cree syllabics"@en .
+crm:orthographyMixed a crm:Orthography, skos:Concept ;
+    skos:prefLabel "mixed"@en .
+crm:orthographyUnknown a crm:Orthography, skos:Concept ;
+    skos:prefLabel "unknown"@en .
+
+# ---------------------------------------------------------------------------
+# 7. Composition vocabulary
+# ---------------------------------------------------------------------------
+
+crm:bucketMonomorphemic a crm:CompositionBucket, skos:Concept ;
+    skos:prefLabel "monomorphemic"@en ;
+    skos:definition "No FST boundary in the benchmark analysis."@en .
+crm:bucketBothKnown a crm:CompositionBucket, skos:Concept ;
+    skos:prefLabel "both_known"@en ;
+    skos:definition "Every FST morph of the benchmark item is attested in training."@en .
+crm:bucketSuffixOnly a crm:CompositionBucket, skos:Concept ;
+    skos:prefLabel "suffix_only"@en ;
+    skos:definition "The final FST morph is attested in training and at least one stem morph is unseen. This is the project's reuse bucket."@en .
+crm:bucketStemOnly a crm:CompositionBucket, skos:Concept ;
+    skos:prefLabel "stem_only"@en ;
+    skos:definition "The final FST morph is unseen and at least one stem morph is attested. n=15."@en .
+crm:bucketNeither a crm:CompositionBucket, skos:Concept ;
+    skos:prefLabel "neither"@en ;
+    skos:definition "No stem morph and no final morph are attested in training."@en .
+
+# ---------------------------------------------------------------------------
+# 8. Research questions and method instances
+# ---------------------------------------------------------------------------
+
+crm:questionDiscovery a crm:ResearchQuestion ;
+    rdfs:label "Discovery"@en ;
+    skos:definition "Can reusable morphological structure be discovered from raw Plains Cree text without a dictionary or annotated segmentation?"@en .
+crm:questionReuse a crm:ResearchQuestion ;
+    rdfs:label "Reuse"@en ;
+    skos:definition "Can discovered or supplied components be reused in combinations that never appeared in training?"@en .
+crm:questionModelling a crm:ResearchQuestion ;
+    rdfs:label "Modelling"@en ;
+    skos:definition "Does representing morphological structure improve language-modelling performance, including on unseen forms?"@en .
+
+crm:methodFST a crm:AnalysisMethod ;
+    rdfs:label "GiellaLT analyser-crk"@en ;
+    crm:methodName "GiellaLT analyser-crk" ;
+    crm:methodKind "analyser" ;
+    crm:methodDescription "Hand-built finite-state morphological analyser for Plains Cree. It is not an unsupervised model trained by this project."@en ;
+    rdfs:seeAlso <https://github.com/giellalt/lang-crk> .
+
+crm:methodHumanPrinted a crm:AnalysisMethod ;
+    rdfs:label "Human printed split"@en ;
+    crm:methodName "Human printed split" ;
+    crm:methodKind "human" ;
+    crm:methodDescription "A morphological boundary printed by a human author, or isolated in a paradigm table, then mechanically checked to concatenate back to the printed word."@en .
+
+crm:methodSurfaceClustering a crm:AnalysisMethod ;
+    rdfs:label "Surface clustering"@en ;
+    crm:methodName "Surface clustering" ;
+    crm:methodKind "clustering" ;
+    crm:methodDescription "Machine clustering of morph surfaces by distributional/string evidence. Recorded as exploratory; it did not establish allomorphy."@en .
+
+crm:methodBPE a crm:AnalysisMethod ;
+    rdfs:label "BPE"@en ;
+    crm:methodName "Byte-pair encoding" ;
+    crm:methodKind "statistical" ;
+    crm:methodDescription "Dictionary-free byte-pair encoding trained on raw corpus text."@en .
+
+crm:methodUnigram a crm:AnalysisMethod ;
+    rdfs:label "Unigram LM"@en ;
+    crm:methodName "Unigram language model" ;
+    crm:methodKind "statistical" ;
+    crm:methodDescription "Dictionary-free unigram tokenizer baseline."@en .
+
+crm:methodMorfessor a crm:AnalysisMethod ;
+    rdfs:label "Morfessor"@en ;
+    crm:methodName "Morfessor" ;
+    crm:methodKind "statistical" ;
+    crm:methodDescription "Unsupervised morphological segmentation baseline."@en .
+
+crm:methodSAMDS a crm:AnalysisMethod ;
+    rdfs:label "SAMDS"@en ;
+    crm:methodName "SAMDS" ;
+    crm:methodKind "statistical" ;
+    crm:methodDescription "Dictionary-free segmentation method evaluated by the project."@en .
+
+# ---------------------------------------------------------------------------
+# 9. SHACL entry points (the executable shapes are in shapes.ttl)
+# ---------------------------------------------------------------------------
+
+crm:WordFormShape a sh:NodeShape ;
+    sh:targetClass crm:WordForm ;
+    rdfs:label "WordForm shape"@en .
+crm:SegmentationShape a sh:NodeShape ;
+    sh:targetClass crm:Segmentation ;
+    rdfs:label "Segmentation shape"@en .
+crm:ComponentShape a sh:NodeShape ;
+    sh:targetClass crm:SegmentationComponent ;
+    rdfs:label "SegmentationComponent shape"@en .
+crm:CandidateShape a sh:NodeShape ;
+    sh:targetClass crm:CandidateMorpheme ;
+    rdfs:label "CandidateMorpheme shape"@en .
+crm:EvidenceShape a sh:NodeShape ;
+    sh:targetClass crm:EvidenceRecord ;
+    rdfs:label "EvidenceRecord shape"@en .
+crm:HumanKeyRowShape a sh:NodeShape ;
+    sh:targetClass crm:HumanKeyRow ;
+    rdfs:label "HumanKeyRow shape"@en .
+crm:ValidatedMorphemeShape a sh:NodeShape ;
+    sh:targetClass crm:ValidatedMorpheme ;
+    rdfs:label "ValidatedMorpheme shape"@en .

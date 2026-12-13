@@ -1,0 +1,283 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "crm": {
+      "@id": "https://haaaarsh4.github.io/cree-morphology-research/ontology#",
+      "@prefix": true
+    },
+    "crmd": {
+      "@id": "https://haaaarsh4.github.io/cree-morphology-research/kg/",
+      "@prefix": true
+    },
+    "ontolex": {
+      "@id": "http://www.w3.org/ns/lemon/ontolex#",
+      "@prefix": true
+    },
+    "morph": {
+      "@id": "http://www.w3.org/ns/lemon/morph#",
+      "@prefix": true
+    },
+    "lexinfo": {
+      "@id": "http://www.lexinfo.net/ontology/3.0/lexinfo#",
+      "@prefix": true
+    },
+    "rdfs": {
+      "@id": "http://www.w3.org/2000/01/rdf-schema#",
+      "@prefix": true
+    },
+    "rdf": {
+      "@id": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+      "@prefix": true
+    },
+    "owl": {
+      "@id": "http://www.w3.org/2002/07/owl#",
+      "@prefix": true
+    },
+    "xsd": {
+      "@id": "http://www.w3.org/2001/XMLSchema#",
+      "@prefix": true
+    },
+    "skos": {
+      "@id": "http://www.w3.org/2004/02/skos/core#",
+      "@prefix": true
+    },
+    "dcterms": {
+      "@id": "http://purl.org/dc/terms/",
+      "@prefix": true
+    },
+    "prov": {
+      "@id": "http://www.w3.org/ns/prov#",
+      "@prefix": true
+    },
+    "sh": {
+      "@id": "http://www.w3.org/ns/shacl#",
+      "@prefix": true
+    },
+    "label": {
+      "@id": "rdfs:label",
+      "@container": "@language"
+    },
+    "writtenRep": "crm:writtenRep",
+    "hasSurfaceString": {
+      "@id": "crm:hasSurfaceString",
+      "@type": "@id"
+    },
+    "hasDialect": {
+      "@id": "crm:hasDialect",
+      "@type": "@id"
+    },
+    "hasOrthography": {
+      "@id": "crm:hasOrthography",
+      "@type": "@id"
+    },
+    "hasSegmentation": {
+      "@id": "crm:hasSegmentation",
+      "@type": "@id"
+    },
+    "segments": {
+      "@id": "crm:segments",
+      "@type": "@id"
+    },
+    "containsComponent": {
+      "@id": "crm:containsComponent",
+      "@type": "@id"
+    },
+    "componentOf": {
+      "@id": "crm:componentOf",
+      "@type": "@id"
+    },
+    "componentSurface": {
+      "@id": "crm:componentSurface",
+      "@type": "@id"
+    },
+    "hasComponentSurface": {
+      "@id": "crm:hasComponentSurface",
+      "@type": "@id"
+    },
+    "hasCandidate": {
+      "@id": "crm:hasCandidate",
+      "@type": "@id"
+    },
+    "basedOnSurface": {
+      "@id": "crm:basedOnSurface",
+      "@type": "@id"
+    },
+    "hasEvidence": {
+      "@id": "crm:hasEvidence",
+      "@type": "@id"
+    },
+    "evidenceStatus": {
+      "@id": "crm:evidenceStatus",
+      "@type": "@id"
+    },
+    "producedBy": {
+      "@id": "crm:producedBy",
+      "@type": "@id"
+    },
+    "usedDataset": {
+      "@id": "crm:usedDataset",
+      "@type": "@id"
+    },
+    "derivedFrom": {
+      "@id": "crm:derivedFrom",
+      "@type": "@id"
+    },
+    "validatedBy": {
+      "@id": "crm:validatedBy",
+      "@type": "@id"
+    },
+    "hasSourceDocument": {
+      "@id": "crm:hasSourceDocument",
+      "@type": "@id"
+    },
+    "hasMethod": {
+      "@id": "crm:hasMethod",
+      "@type": "@id"
+    },
+    "inDataset": {
+      "@id": "crm:inDataset",
+      "@type": "@id"
+    },
+    "hasCompositionBucket": {
+      "@id": "crm:hasCompositionBucket",
+      "@type": "@id"
+    },
+    "hasPartOfSpeech": {
+      "@id": "crm:hasPartOfSpeech",
+      "@type": "@id"
+    },
+    "hasAnalysisTag": {
+      "@id": "crm:hasAnalysisTag",
+      "@type": "@id"
+    },
+    "hasGloss": {
+      "@id": "crm:hasGloss",
+      "@type": "@id"
+    },
+    "hasLemma": {
+      "@id": "crm:hasLemma",
+      "@type": "@id"
+    },
+    "hasMorphologicalRole": {
+      "@id": "crm:hasMorphologicalRole",
+      "@type": "@id"
+    },
+    "hasMorphologicalCategory": {
+      "@id": "crm:hasMorphologicalCategory",
+      "@type": "@id"
+    },
+    "hasSemanticFunction": {
+      "@id": "crm:hasSemanticFunction",
+      "@type": "@id"
+    },
+    "hasGrammaticalFunction": {
+      "@id": "crm:hasGrammaticalFunction",
+      "@type": "@id"
+    },
+    "memberOfCluster": {
+      "@id": "crm:memberOfCluster",
+      "@type": "@id"
+    },
+    "surfacePosition": {
+      "@id": "crm:surfacePosition",
+      "@type": "@id"
+    },
+    "hasMorphologicalPosition": {
+      "@id": "crm:hasMorphologicalPosition",
+      "@type": "@id"
+    },
+    "hasValidationRecord": {
+      "@id": "crm:hasValidationRecord",
+      "@type": "@id"
+    },
+    "supports": {
+      "@id": "crm:supports",
+      "@type": "@id"
+    },
+    "contradicts": {
+      "@id": "crm:contradicts",
+      "@type": "@id"
+    },
+    "hasAllomorph": {
+      "@id": "crm:hasAllomorph",
+      "@type": "@id"
+    },
+    "componentIndex": {
+      "@id": "crm:componentIndex",
+      "@type": "xsd:integer"
+    },
+    "startOffset": {
+      "@id": "crm:startOffset",
+      "@type": "xsd:integer"
+    },
+    "endOffset": {
+      "@id": "crm:endOffset",
+      "@type": "xsd:integer"
+    },
+    "surfaceFrequency": {
+      "@id": "crm:surfaceFrequency",
+      "@type": "xsd:integer"
+    },
+    "typeFrequency": {
+      "@id": "crm:typeFrequency",
+      "@type": "xsd:integer"
+    },
+    "wordFrequency": {
+      "@id": "crm:wordFrequency",
+      "@type": "xsd:integer"
+    },
+    "initialCount": {
+      "@id": "crm:initialCount",
+      "@type": "xsd:integer"
+    },
+    "medialCount": {
+      "@id": "crm:medialCount",
+      "@type": "xsd:integer"
+    },
+    "finalCount": {
+      "@id": "crm:finalCount",
+      "@type": "xsd:integer"
+    },
+    "onlyCount": {
+      "@id": "crm:onlyCount",
+      "@type": "xsd:integer"
+    },
+    "attestedInTraining": {
+      "@id": "crm:attestedInTraining",
+      "@type": "xsd:boolean"
+    },
+    "isUnseenInTraining": {
+      "@id": "crm:isUnseenInTraining",
+      "@type": "xsd:boolean"
+    },
+    "candidateStatus": "crm:candidateStatus",
+    "candidateBasis": "crm:candidateBasis",
+    "clusterStatus": "crm:clusterStatus",
+    "tagCode": "crm:tagCode",
+    "glossText": "crm:glossText",
+    "rowId": "crm:rowId",
+    "page": "crm:page",
+    "confidence": "crm:confidence",
+    "splitType": "crm:splitType",
+    "evidenceKind": "crm:evidenceKind",
+    "lineage": "crm:lineage",
+    "datasetName": "crm:datasetName",
+    "datasetPath": "crm:datasetPath",
+    "datasetRows": {
+      "@id": "crm:datasetRows",
+      "@type": "xsd:integer"
+    },
+    "methodName": "crm:methodName",
+    "methodKind": "crm:methodKind",
+    "methodDescription": "crm:methodDescription",
+    "experimentId": "crm:experimentId",
+    "experimentQuestion": "crm:experimentQuestion",
+    "experimentResult": "crm:experimentResult",
+    "validationKind": "crm:validationKind",
+    "validationOutcome": "crm:validationOutcome",
+    "clusterSize": {
+      "@id": "crm:clusterSize",
+      "@type": "xsd:integer"
+    }
+  }
+}

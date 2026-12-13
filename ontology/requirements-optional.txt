@@ -1,0 +1,4 @@
+# Optional RDF/SHACL tooling for full ontology validation.
+# The build and the stdlib validator do not need these packages.
+rdflib>=7.0
+pyshacl>=0.25

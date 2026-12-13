@@ -1,0 +1,90 @@
+# Example SPARQL queries for the released graph.
+# Prefixes are repeated per query so each block can be pasted independently.
+
+# 1. Ordered components of a word, with offsets.
+PREFIX crm: <https://haaaarsh4.github.io/cree-morphology-research/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?word ?seg ?idx ?part ?start ?end ?surface WHERE {
+  ?word a crm:WordForm ; rdfs:label ?wordLabel ; crm:hasSegmentation ?seg .
+  FILTER(CONTAINS(LCASE(STR(?wordLabel)), "asam"))
+  ?seg crm:containsComponent ?comp .
+  ?comp crm:componentIndex ?idx ;
+        crm:startOffset ?start ;
+        crm:endOffset ?end ;
+        crm:hasSurfaceString ?ss ;
+        crm:componentSurface ?surface .
+  ?ss crm:writtenRep ?part .
+}
+ORDER BY ?word ?seg ?idx
+
+# 2. Surfaces shared by the most released words.
+PREFIX crm: <https://haaaarsh4.github.io/cree-morphology-research/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?surface ?label (COUNT(DISTINCT ?word) AS ?words) WHERE {
+  ?word a crm:WordForm ; crm:hasSegmentation/crm:containsComponent/crm:componentSurface ?surface .
+  ?surface rdfs:label ?label .
+}
+GROUP BY ?surface ?label
+ORDER BY DESC(?words)
+LIMIT 30
+
+# 3. The suffix_only reuse bucket, with evidence.
+PREFIX crm: <https://haaaarsh4.github.io/cree-morphology-research/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?word ?seg ?method ?status WHERE {
+  ?word crm:hasCompositionBucket crm:bucketSuffixOnly ;
+        crm:hasSegmentation ?seg .
+  ?seg crm:hasMethod ?m ; crm:hasEvidence ?ev .
+  ?m rdfs:label ?method .
+  ?ev crm:evidenceStatus ?s .
+  ?s rdfs:label ?status .
+}
+LIMIT 50
+
+# 4. Evidence ledger by method and status.
+PREFIX crm: <https://haaaarsh4.github.io/cree-morphology-research/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?method ?status (COUNT(?ev) AS ?records) WHERE {
+  ?ev a crm:EvidenceRecord ;
+      crm:producedBy ?m ;
+      crm:evidenceStatus ?s .
+  ?m rdfs:label ?method .
+  ?s rdfs:label ?status .
+}
+GROUP BY ?method ?status
+ORDER BY DESC(?records)
+
+# 5. Dialect guard: rows outside Plains Cree remain visible and separate.
+PREFIX crm: <https://haaaarsh4.github.io/cree-morphology-research/ontology#>
+SELECT ?row ?dialect WHERE {
+  ?row a crm:HumanKeyRow ; crm:hasDialect ?dialect .
+  FILTER(?dialect != crm:dialectPlains)
+}
+LIMIT 20
+
+# 6. Candidates with no asserted role or category.
+PREFIX crm: <https://haaaarsh4.github.io/cree-morphology-research/ontology#>
+SELECT ?candidate WHERE {
+  ?candidate a crm:CandidateMorpheme .
+  FILTER NOT EXISTS { ?candidate crm:hasMorphologicalRole ?role }
+  FILTER NOT EXISTS { ?candidate crm:hasMorphologicalCategory ?cat }
+}
+LIMIT 20
+
+# 7. The validated-morpheme boundary. Expected: 0.
+PREFIX crm: <https://haaaarsh4.github.io/cree-morphology-research/ontology#>
+SELECT (COUNT(?m) AS ?validated) WHERE {
+  ?m a crm:ValidatedMorpheme .
+}
+
+# 8. Human-key audit distribution, with dialect kept separate.
+PREFIX crm: <https://haaaarsh4.github.io/cree-morphology-research/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?dialect ?audit (COUNT(?row) AS ?rows) WHERE {
+  ?row a crm:HumanKeyRow ;
+       crm:hasDialect ?d ;
+       crm:hasAuditStatus ?audit .
+  ?d rdfs:label ?dialect .
+}
+GROUP BY ?dialect ?audit
+ORDER BY ?dialect DESC(?rows)
