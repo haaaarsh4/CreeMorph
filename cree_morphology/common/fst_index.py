@@ -1,20 +1,4 @@
-"""One FST access layer shared by the derived analyses (gold cache, morph vocabulary).
-
-`fst_reanalysis.py` keeps its own copy so that the E6 artifact stays reproducible
-byte-for-byte. New code imports from here instead.
-
-The analyser is built for circumflex SRO; the corpus mixes macrons. The mapping is
-one character to one character, so character offsets (and therefore boundary
-offsets) are preserved.
-
-An analysis is accepted only if
-
-1. it is not marked `+Err/` (the analyser's error-tolerant fallback), and
-2. the border generator reproduces the surface string exactly from the analysis.
-
-Anything else counts as *unverifiable*, never as evidence that the form is not a
-word.
-"""
+"""One FST access layer shared by the derived analyses (gold cache, morph vocabulary)."""
 from __future__ import annotations
 
 import collections
@@ -48,11 +32,7 @@ POS_TAGS = {"N", "V", "Ipc", "Pron", "Num", "Adv", "Interj", "Prt", "Conj",
 
 
 def pos_of(analysis: str) -> str:
-    """First field that is a part-of-speech tag.
-
-    A preverb analysis is `PV/e+onapemiw+V+AI+...`, so the POS is not always the
-    second field; scanning for a known tag is robust to the preverb prefix.
-    """
+    """First field that is a part-of-speech tag."""
     for part in analysis.split("+"):
         if part in POS_TAGS:
             return part
@@ -74,7 +54,6 @@ class FSTIndex:
         self.generator = hfst.HfstInputStream(
             str(FST / "generator-gt-desc.borders.hfstol")).read()
         self.cache: dict[str, dict | None] = {}
-        self.stats = collections.Counter()
         self.stats = collections.Counter()
 
     def analyse(self, word: str) -> dict | None:

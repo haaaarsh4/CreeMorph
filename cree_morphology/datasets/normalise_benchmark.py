@@ -1,21 +1,7 @@
-"""F18 correction: remove stray outer borders from the benchmark and fix counts.
-
-Fifty of the 1,578 benchmark rows carried a trailing ``|`` that the older FST
-access layer did not strip.  The word, analysis and morph content were correct,
-but ``n_morph_boundaries`` was computed by counting separators, so it was one too
-high for those rows.  Alignment scoring was unaffected (a trailing separator adds
-an offset equal to the word length, which is discarded), but the by-boundary
-breakdown in B3 used the wrong bucket for 50 items.
-
-This script normalises the released benchmark, verifies that nothing except the
-separator and the count changed, and updates the cached ``n_bounds`` in every
-``results/bench_*.json`` so that re-aggregation is consistent.  The original
-values are recorded in ``results/benchmark_correction.json``.
-
-    python cree_morphology/datasets/normalise_benchmark.py
-"""
+"""F18 correction: remove stray outer borders from the benchmark and fix counts."""
 from __future__ import annotations
 
+import collections
 import json
 import re
 from pathlib import Path
@@ -69,8 +55,23 @@ def main() -> int:
            "changes": details,
            "note": "Only stray outer separators and the derived boundary count "
                    "changed. Words, analyses and morph content are untouched."}
-    (RESULTS / "benchmark_correction.json").write_text(json.dumps(out, indent=2,
-                                                                  ensure_ascii=False))
+    corr_path = RESULTS / "benchmark_correction.json"
+    if not details and corr_path.exists():
+        # Re-running on an already-corrected file must not erase the record of
+        # the original F18 changes.
+        old = json.loads(corr_path.read_text(encoding="utf-8"))
+        out["changes"] = old.get("changes", [])
+        out["rows_changed"] = len(out["changes"])
+    corr_path.write_text(json.dumps(out, indent=2, ensure_ascii=False))
+
+    summary_path = RESULTS / "unseen_form_benchmark_summary.json"
+    if summary_path.exists():
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        summary["benchmark_items"] = len(rows)
+        summary["by_boundaries"] = dict(sorted(
+            collections.Counter(r["n_morph_boundaries"] for r in rows).items()))
+        summary_path.write_text(json.dumps(summary, indent=2))
+
     print(json.dumps({k: v for k, v in out.items() if k != "changes"}, indent=2))
     return 0
 

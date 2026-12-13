@@ -1,39 +1,4 @@
-"""Build the released gold-standard dataset for morphological segmentation.
-
-The research question -- *does the tokenizer place boundaries where morphology
-does?* -- is only as trustworthy as its reference segmentation.  This script
-turns the GiellaLT analyser output into a versioned dataset and, just as
-importantly, measures the ways in which that reference can be wrong.
-
-Three verification layers are applied to every accepted analysis:
-
-L1  **Not an error fallback.**  Analyses containing ``+Err/`` are the analyser's
-    error-tolerant guess and are refused.
-L2  **Round trip.**  The descriptive generator with surface borders must
-    reproduce the input string exactly, character for character, after macron
-    folding.  A wrong segmentation almost never survives this check, because the
-    generator has to rebuild the word from the analysis plus its boundaries.
-L3  **Internal consistency.**  Joining the released morph strings must give the
-    word back, and the released boundary count must equal ``len(morphs) - 1``.
-
-What the layers do *not* establish is that the analyser's linguistic choice is
-the only correct one.  A word can have several analyses (``maskwa+N+A`` and
-``maskwa+N+NA``), and the generator's border placement is a convention.  The
-dataset therefore also releases an ambiguity count and a stratified audit sample
-that a fluent speaker can check by hand; no human audit has been performed for
-the numbers in this repository, and the documents say so.
-
-Outputs (``data/gold/``):
-
-    gold_train_types.jsonl.gz     23,568 FST-verified training word types
-    gold_heldout_benchmark.jsonl   1,578 unseen-form benchmark items
-    audit_sample.csv               400 rows, stratified, blank verdict column
-    ambiguity_sample.jsonl         words with more than one accepted analysis
-    gold_stats.json                every count quoted in the documents
-    README.md                      dataset card written by hand
-
-    python cree_morphology/datasets/build_gold_dataset.py
-"""
+"""Build the released gold-standard dataset for morphological segmentation."""
 from __future__ import annotations
 
 import collections
@@ -135,20 +100,18 @@ def main() -> int:
              (RESULTS / "unseen_form_benchmark.jsonl").read_text(encoding="utf-8").splitlines()
              if l.strip()]
     lexicon = json.loads((DATA / "lexicon.json").read_text(encoding="utf-8"))
-    if isinstance(lexicon, dict):
-        lexicon = set(lexicon)
-    else:
-        lexicon = set(lexicon)
+    lexicon = set(lexicon)
 
     # Held-out benchmark: the word itself was never in the training text
     train_types = {r["word"] for r in train}
     heldout = []
     for item in bench:
-        morphs = [m for m in item["segmented"].split("|") if m]
+        segmented = re.sub(r"\|{2,}", "|", item["segmented"]).strip("|")
+        morphs = [m for m in segmented.split("|") if m]
         heldout.append({
             "word": item["word"],
             "analysis": item["analysis"],
-            "segmented": item["segmented"],
+            "segmented": segmented,
             "morphs": morphs,
             # Derived from the released segmentation, not copied from the source
             # field: 50 source rows carried a stray trailing separator (F18).
@@ -213,8 +176,8 @@ def main() -> int:
         for w, a in sorted(multi.items(), key=lambda kv: -len(kv[1]))[:200]
     ])
 
-    # 400 rows spread over boundary count and length so an auditor sees both
-    # trivial monomorphemic words and long inflectional forms.
+    # Up to 400 rows spread over boundary count and length; the released sample
+    # has 378 because the last bucket is short.
     buckets: dict[tuple[int, int], list[dict]] = collections.defaultdict(list)
     for r in train_rows:
         b = (min(r["n_morph_boundaries"], 5), 0 if r["length"] <= 6 else

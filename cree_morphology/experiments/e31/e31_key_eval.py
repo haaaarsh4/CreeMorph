@@ -1,20 +1,3 @@
-"""One harness, one fold set, one table: the key evaluation for E31 and after.
-
-    python cree_morphology/experiments/e31/e31_key_eval.py
-
-Scores the GiellaLT FST and the nine frozen E31 arms on the identical folds
-from `cree_morphology/experiments/e31/e31_lib.py:key_folds()`, with gold from `key_gold()`.  Nothing is
-trained: the arms are read from their frozen payloads through `L.Tok(arm)`, and
-the FST is a fixed transducer.  The key is scoring-only.
-
-Three subsets, per `docs/EVAL_PROTOCOL.md`:
-  * all key words (463)                          -- exploratory
-  * independent of the FST team (48)             -- primary confirmatory
-  * unseen in training text (351)                -- leakage control
-
-Writes `results/e31_key_eval.json`.  Every later segmentation number must come
-from that file.
-"""
 from __future__ import annotations
 
 import hashlib
@@ -156,7 +139,6 @@ def main() -> int:
     gold_off = L.key_gold()
     # Gold is the first row in file order, which is what key_gold() encodes.
     # load_rows() orders conflict words by split_type, so it is used only for
-    # the printed variants and the source groups, never for gold.
     first_row: dict[str, dict] = {}
     for r in L.key_rows():
         first_row.setdefault(r["word"], r)
@@ -339,10 +321,9 @@ def main() -> int:
             "never the target of a primary claim.",
             "Coverage is analysed words / subset words; the penalised F1 "
             "counts an unanalysed word's human boundaries as misses.",
-            "The independent subset is 48 words by the source column; 46 of "
-            "them receive an FST analysis, which is the 46 in "
-            "results/human_key_split_eval.json. The lineage column marks 51 "
-            "words independent and is not used: three carry a lineage source.",
+            "The independent subset is 48 words by the source column; 42 of "
+            "them receive an FST analysis. The lineage column marks 52 "
+            "words independent and is not used: four carry a lineage source.",
             "The unseen-in-training count is 112 excluded (24.2 %), recomputed "
             "from data/lm_train.jsonl; the earlier claim of 89 (19.2 %) is "
             "wrong and is recorded in the report.",
